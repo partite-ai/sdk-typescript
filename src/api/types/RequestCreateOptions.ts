@@ -5,7 +5,7 @@ import type * as PartiteAi from "../index.js";
 /**
  * Settings for request.
  */
-export interface RequestOptions {
+export interface RequestCreateOptions {
     /** Tags to apply to the request. */
     tags?: PartiteAi.Tag[];
 }

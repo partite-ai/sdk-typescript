@@ -23,7 +23,7 @@ export * from "./NotificationChannelEvent.js";
 export * from "./NotificationChannelEventList.js";
 export * from "./NotificationChannelMessageEvent.js";
 export * from "./NotificationChannelSseEvent.js";
-export * from "./RequestOptions.js";
+export * from "./RequestCreateOptions.js";
 export * from "./ResponseEventData.js";
 export * from "./ResponseEventDetails.js";
 export * from "./ServerErrorEventDetails.js";

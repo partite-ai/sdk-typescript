@@ -27,7 +27,7 @@ export interface CreateConversationWithInitialRequestRequest {
     /** Conversation options */
     conversationOptions?: PartiteAi.ConversationCreateOptions;
     /** Request options */
-    requestOptions?: PartiteAi.RequestOptions;
+    requestOptions?: PartiteAi.RequestCreateOptions;
     /** Multiple parts, each representing a file upload including a `Content-Type` header and a `filename` attribute in the `Content-Disposition` header for the part */
     attachments?: core.file.Uploadable[] | undefined;
 }

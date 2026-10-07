@@ -5,12 +5,14 @@ import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { Tag } from "./Tag.js";
 
-export const RequestOptions: core.serialization.ObjectSchema<serializers.RequestOptions.Raw, PartiteAi.RequestOptions> =
-    core.serialization.object({
-        tags: core.serialization.list(Tag).optional(),
-    });
+export const RequestCreateOptions: core.serialization.ObjectSchema<
+    serializers.RequestCreateOptions.Raw,
+    PartiteAi.RequestCreateOptions
+> = core.serialization.object({
+    tags: core.serialization.list(Tag).optional(),
+});
 
-export declare namespace RequestOptions {
+export declare namespace RequestCreateOptions {
     export interface Raw {
         tags?: Tag.Raw[] | null;
     }

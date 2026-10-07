@@ -345,7 +345,7 @@ export class ConversationsClient {
             _body.append(
                 "request_options",
                 toJson(
-                    serializers.RequestOptions.jsonOrThrow(request.requestOptions, {
+                    serializers.RequestCreateOptions.jsonOrThrow(request.requestOptions, {
                         unrecognizedObjectKeys: "strip",
                         omitUndefined: true,
                     }),
@@ -737,7 +737,7 @@ export class ConversationsClient {
             _body.append(
                 "request_options",
                 toJson(
-                    serializers.RequestOptions.jsonOrThrow(request.requestOptions, {
+                    serializers.RequestCreateOptions.jsonOrThrow(request.requestOptions, {
                         unrecognizedObjectKeys: "strip",
                         omitUndefined: true,
                     }),
