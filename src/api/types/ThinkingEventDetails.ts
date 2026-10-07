@@ -1,6 +1,4 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 /**
  * Details about a thinking event from the model

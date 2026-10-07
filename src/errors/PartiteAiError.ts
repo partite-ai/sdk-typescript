@@ -1,6 +1,4 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 import type * as core from "../core/index.js";
 import { toJson } from "../core/json.js";
@@ -9,23 +7,38 @@ export class PartiteAiError extends Error {
     public readonly statusCode?: number;
     public readonly body?: unknown;
     public readonly rawResponse?: core.RawResponse;
+    public readonly cause?: unknown;
 
     constructor({
         message,
         statusCode,
         body,
         rawResponse,
+        cause,
     }: {
         message?: string;
         statusCode?: number;
         body?: unknown;
         rawResponse?: core.RawResponse;
+        cause?: unknown;
     }) {
         super(buildMessage({ message, statusCode, body }));
-        Object.setPrototypeOf(this, PartiteAiError.prototype);
+        Object.setPrototypeOf(this, new.target.prototype);
+        if (Error.captureStackTrace) {
+            Error.captureStackTrace(this, this.constructor);
+        }
+
+        this.name = "PartiteAiError";
         this.statusCode = statusCode;
         this.body = body;
         this.rawResponse = rawResponse;
+        if (cause != null) {
+            this.cause = cause;
+        }
+    }
+
+    public get requestId(): string | undefined {
+        return this.rawResponse?.headers?.get("x-request-id") ?? undefined;
     }
 }
 

@@ -1,6 +1,4 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 export interface IntentsListItemResponsesItem {
     name?: string;

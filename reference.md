@@ -28,9 +28,7 @@ Creates a new conversation, without specifying an initial request or assets. If 
 
 ```typescript
 await client.conversations.createEmptyConversation({
-    meshId: "mesh_id",
-    versionOrdinal: 1,
-    versionLabel: "version_label"
+    meshId: "mesh_id"
 });
 
 ```
@@ -55,7 +53,7 @@ await client.conversations.createEmptyConversation({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -95,9 +93,7 @@ Retrieves the list of intents defined on a particular mesh version for which a n
 
 ```typescript
 await client.conversations.getIntentsForNewConversation({
-    meshId: "mesh_id",
-    versionOrdinal: 1,
-    versionLabel: "version_label"
+    meshId: "mesh_id"
 });
 
 ```
@@ -122,7 +118,7 @@ await client.conversations.getIntentsForNewConversation({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -164,8 +160,6 @@ Creates a new conversation, specifying an initial request and attachments to sta
 await client.conversations.createConversationWithInitialRequest({
     intentName: "intent_name",
     meshId: "mesh_id",
-    versionOrdinal: 1,
-    versionLabel: "version_label",
     inputMessage: {
         "key": "value"
     }
@@ -193,7 +187,72 @@ await client.conversations.createConversationWithInitialRequest({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getConversation</a>({ ...params }) -> PartiteAi.Conversation</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the conversation.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversations.getConversation({
+    conversationId: "conversation_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `PartiteAi.GetConversationRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -258,7 +317,7 @@ await client.conversations.getIntentsForConversation({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -327,7 +386,7 @@ await client.conversations.createConversationRequest({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -392,7 +451,7 @@ await client.conversations.getConversationRequests({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -458,7 +517,7 @@ await client.conversations.cancelRequest({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -528,7 +587,7 @@ await client.conversations.completeTask({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -540,7 +599,7 @@ await client.conversations.completeTask({
 </dl>
 </details>
 
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getRequestEvents</a>({ ...params }) -> core.Stream<PartiteAi.ResponseEventData></code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getRequestEvents</a>({ ...params }) -> core.Stream&lt;PartiteAi.ResponseEventData&gt;</code></summary>
 <dl>
 <dd>
 
@@ -568,7 +627,6 @@ Gets the results of a request, as a stream of events. This allows for real-time 
 
 ```typescript
 const response = await client.conversations.getRequestEvents({
-    lastEventId: "Last-Event-ID",
     conversationId: "conversation_id",
     requestId: "request_id"
 });
@@ -598,7 +656,7 @@ for await (const item of response) {
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -610,7 +668,7 @@ for await (const item of response) {
 </dl>
 </details>
 
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getRequestResponse</a>({ ...params }) -> Record<string, unknown></code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getRequestResponse</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
 
@@ -664,7 +722,7 @@ await client.conversations.getRequestResponse({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -730,7 +788,7 @@ await client.conversations.getRequestTask({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -796,7 +854,7 @@ await client.conversations.attachAssetsToConversation({
 <dl>
 <dd>
 
-**requestOptions:** `Conversations.RequestOptions` 
+**requestOptions:** `ConversationsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -807,3 +865,186 @@ await client.conversations.attachAssetsToConversation({
 </dd>
 </dl>
 </details>
+
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getConversationByExternalId</a>({ ...params }) -> PartiteAi.Conversation</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the conversation that was created with the given `external_id`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversations.getConversationByExternalId({
+    externalId: "external_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `PartiteAi.GetConversationByExternalIdRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Notification Channels
+<details><summary><code>client.notificationChannels.<a href="/src/api/resources/notificationChannels/client/Client.ts">getNotificationChannelEvents</a>({ ...params }) -> PartiteAi.NotificationChannelEventList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reads the event queue of a notification channel. Every request output of every conversation created with this channel appears here, across conversations, in a single resumable sequence. The request Content-Type selects the mode: `text/event-stream` (default) streams as SSE, `application/x-ndjson` or `application/jsonl` streams as JSON lines, and `application/json` returns one page and closes. A channel that has not been created returns 404. A created channel with no events reads as empty; streams wait for the first event.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.notificationChannels.getNotificationChannelEvents({
+    notificationChannelId: "notification_channel_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `PartiteAi.GetNotificationChannelEventsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `NotificationChannelsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.notificationChannels.<a href="/src/api/resources/notificationChannels/client/Client.ts">createNotificationChannel</a>({ ...params }) -> PartiteAi.NotificationChannelCreated</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.notificationChannels.createNotificationChannel({
+    notificationChannelId: "notification_channel_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `PartiteAi.CreateNotificationChannelRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `NotificationChannelsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+

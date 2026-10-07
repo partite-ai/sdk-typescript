@@ -1,6 +1,4 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 /**
  * Details about an error that occurred during request processing

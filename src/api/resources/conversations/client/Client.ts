@@ -1,74 +1,69 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 import type { BaseClientOptions, BaseRequestOptions } from "../../../../BaseClient.js";
+import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "../../../../BaseClient.js";
 import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../../core/headers.js";
 import * as core from "../../../../core/index.js";
 import { toJson } from "../../../../core/json.js";
+import { mergeAdditionalBodyParameters } from "../../../../core/requestBody.js";
 import * as environments from "../../../../environments.js";
+import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
 import * as serializers from "../../../../serialization/index.js";
 import * as PartiteAi from "../../../index.js";
 
-export declare namespace Conversations {
-    export interface Options extends BaseClientOptions {}
+export declare namespace ConversationsClient {
+    export type Options = BaseClientOptions;
 
     export interface RequestOptions extends BaseRequestOptions {}
 }
 
-/**
- * Operations to manipulate conversations with a mesh.
- */
-export class Conversations {
-    protected readonly _options: Conversations.Options;
+export class ConversationsClient {
+    protected readonly _options: NormalizedClientOptionsWithAuth<ConversationsClient.Options>;
 
-    constructor(_options: Conversations.Options = {}) {
-        this._options = _options;
+    constructor(options: ConversationsClient.Options = {}) {
+        this._options = normalizeClientOptionsWithAuth(options);
     }
 
     /**
      * Creates a new conversation, without specifying an initial request or assets. If neither the version_ordinal nor version_label query parameters are provided, the draft version of the mesh will be used.
      *
      * @param {PartiteAi.CreateEmptyConversationRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
+     * @throws {@link PartiteAi.ConflictError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.createEmptyConversation({
-     *         meshId: "mesh_id",
-     *         versionOrdinal: 1,
-     *         versionLabel: "version_label"
+     *         meshId: "mesh_id"
      *     })
      */
     public createEmptyConversation(
         request: PartiteAi.CreateEmptyConversationRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<PartiteAi.CreateConversationResponse> {
         return core.HttpResponsePromise.fromPromise(this.__createEmptyConversation(request, requestOptions));
     }
 
     private async __createEmptyConversation(
         request: PartiteAi.CreateEmptyConversationRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.CreateConversationResponse>> {
-        const { meshId, versionOrdinal, versionLabel } = request;
-        const _queryParams: Record<string, string | string[] | object | object[] | null> = {};
-        _queryParams.mesh_id = meshId;
-        if (versionOrdinal != null) {
-            _queryParams.version_ordinal = versionOrdinal.toString();
-        }
-
-        if (versionLabel != null) {
-            _queryParams.version_label = versionLabel;
-        }
-
+        const { meshId, versionOrdinal, versionLabel, ..._body } = request;
+        const _queryParams: Record<string, unknown> = {
+            mesh_id: meshId,
+            version_ordinal: versionOrdinal,
+            version_label: versionLabel,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -80,10 +75,25 @@ export class Conversations {
             ),
             method: "POST",
             headers: _headers,
-            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            contentType: "application/json",
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(
+                serializers.CreateEmptyConversationRequest.jsonOrThrow(_body, {
+                    unrecognizedObjectKeys: "strip",
+                    omitUndefined: true,
+                }),
+                requestOptions?.additionalBodyParameters,
+            ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return {
@@ -122,6 +132,17 @@ export class Conversations {
                         }),
                         _response.rawResponse,
                     );
+                case 409:
+                    throw new PartiteAi.ConflictError(
+                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
                 case 500:
                     throw new PartiteAi.InternalServerError(
                         serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
@@ -142,65 +163,47 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError("Timeout exceeded when calling POST /conversations/new.");
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/conversations/new");
     }
 
     /**
      * Retrieves the list of intents defined on a particular mesh version for which a new conversation can be started.
      *
      * @param {PartiteAi.GetIntentsForNewConversationRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.getIntentsForNewConversation({
-     *         meshId: "mesh_id",
-     *         versionOrdinal: 1,
-     *         versionLabel: "version_label"
+     *         meshId: "mesh_id"
      *     })
      */
     public getIntentsForNewConversation(
         request: PartiteAi.GetIntentsForNewConversationRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<PartiteAi.ListIntentsResponse> {
         return core.HttpResponsePromise.fromPromise(this.__getIntentsForNewConversation(request, requestOptions));
     }
 
     private async __getIntentsForNewConversation(
         request: PartiteAi.GetIntentsForNewConversationRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.ListIntentsResponse>> {
         const { meshId, versionOrdinal, versionLabel } = request;
-        const _queryParams: Record<string, string | string[] | object | object[] | null> = {};
-        _queryParams.mesh_id = meshId;
-        if (versionOrdinal != null) {
-            _queryParams.version_ordinal = versionOrdinal.toString();
-        }
-
-        if (versionLabel != null) {
-            _queryParams.version_label = versionLabel;
-        }
-
+        const _queryParams: Record<string, unknown> = {
+            mesh_id: meshId,
+            version_ordinal: versionOrdinal,
+            version_label: versionLabel,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -212,10 +215,16 @@ export class Conversations {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return {
@@ -274,40 +283,27 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError("Timeout exceeded when calling GET /conversations/new/intents.");
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/conversations/new/intents");
     }
 
     /**
      * Creates a new conversation, specifying an initial request and attachments to start the conversation. If neither the version_ordinal nor version_label query parameters are provided, the draft version of the mesh will be used.
      *
      * @param {PartiteAi.CreateConversationWithInitialRequestRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
+     * @throws {@link PartiteAi.ConflictError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     import { createReadStream } from "fs";
      *     await client.conversations.createConversationWithInitialRequest({
      *         intentName: "intent_name",
      *         meshId: "mesh_id",
-     *         versionOrdinal: 1,
-     *         versionLabel: "version_label",
      *         inputMessage: {
      *             "key": "value"
      *         }
@@ -315,7 +311,7 @@ export class Conversations {
      */
     public createConversationWithInitialRequest(
         request: PartiteAi.CreateConversationWithInitialRequestRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<PartiteAi.CreateRequestResponse> {
         return core.HttpResponsePromise.fromPromise(
             this.__createConversationWithInitialRequest(request, requestOptions),
@@ -324,33 +320,51 @@ export class Conversations {
 
     private async __createConversationWithInitialRequest(
         request: PartiteAi.CreateConversationWithInitialRequestRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.CreateRequestResponse>> {
-        const _queryParams: Record<string, string | string[] | object | object[] | null> = {};
-        _queryParams.mesh_id = request.meshId;
-        if (request.versionOrdinal != null) {
-            _queryParams.version_ordinal = request.versionOrdinal.toString();
+        const _queryParams: Record<string, unknown> = {
+            mesh_id: request.meshId,
+            version_ordinal: request.versionOrdinal,
+            version_label: request.versionLabel,
+        };
+        const _body = await core.newFormData();
+        _body.append("input_message", toJson(request.inputMessage));
+        if (request.conversationOptions != null) {
+            _body.append(
+                "conversation_options",
+                toJson(
+                    serializers.ConversationCreateOptions.jsonOrThrow(request.conversationOptions, {
+                        unrecognizedObjectKeys: "strip",
+                        omitUndefined: true,
+                    }),
+                ),
+            );
         }
 
-        if (request.versionLabel != null) {
-            _queryParams.version_label = request.versionLabel;
+        if (request.requestOptions != null) {
+            _body.append(
+                "request_options",
+                toJson(
+                    serializers.RequestOptions.jsonOrThrow(request.requestOptions, {
+                        unrecognizedObjectKeys: "strip",
+                        omitUndefined: true,
+                    }),
+                ),
+            );
         }
 
-        const _request = await core.newFormData();
-        _request.append("input_message", toJson(request.inputMessage));
         if (request.attachments != null) {
             for (const _file of request.attachments) {
-                await _request.appendFile("attachments", _file);
+                await _body.appendFile("attachments", _file);
             }
         }
 
-        const _maybeEncodedRequest = await _request.getRequest();
+        const _maybeEncodedRequest = await _body.getRequest();
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                Authorization: await this._getAuthorizationHeader(),
-                ..._maybeEncodedRequest.headers,
-            }),
+            mergeOnlyDefinedHeaders({ ..._maybeEncodedRequest.headers }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -362,13 +376,19 @@ export class Conversations {
             ),
             method: "POST",
             headers: _headers,
-            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             requestType: "file",
             duplex: _maybeEncodedRequest.duplex,
             body: _maybeEncodedRequest.body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return {
@@ -407,6 +427,17 @@ export class Conversations {
                         }),
                         _response.rawResponse,
                     );
+                case 409:
+                    throw new PartiteAi.ConflictError(
+                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
                 case 500:
                     throw new PartiteAi.InternalServerError(
                         serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
@@ -427,34 +458,141 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError(
-                    "Timeout exceeded when calling POST /conversations/new/intents/{intent_name}.",
-                );
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/conversations/new/intents/{intent_name}",
+        );
+    }
+
+    /**
+     * Returns the conversation.
+     *
+     * @param {PartiteAi.GetConversationRequest} request
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link PartiteAi.BadRequestError}
+     * @throws {@link PartiteAi.NotFoundError}
+     * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
+     *
+     * @example
+     *     await client.conversations.getConversation({
+     *         conversationId: "conversation_id"
+     *     })
+     */
+    public getConversation(
+        request: PartiteAi.GetConversationRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): core.HttpResponsePromise<PartiteAi.Conversation> {
+        return core.HttpResponsePromise.fromPromise(this.__getConversation(request, requestOptions));
+    }
+
+    private async __getConversation(
+        request: PartiteAi.GetConversationRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<PartiteAi.Conversation>> {
+        const { conversationId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PartiteAiEnvironment.Default,
+                `conversations/${core.url.encodePathParam(conversationId)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.Conversation.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    skipValidation: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
         }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new PartiteAi.BadRequestError(
+                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new PartiteAi.NotFoundError(
+                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new PartiteAi.InternalServerError(
+                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PartiteAiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/conversations/{conversation_id}",
+        );
     }
 
     /**
      * Retrieves the list of intents associated with a particular conversation.
      *
      * @param {PartiteAi.GetIntentsForConversationRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.getIntentsForConversation({
@@ -463,19 +601,20 @@ export class Conversations {
      */
     public getIntentsForConversation(
         request: PartiteAi.GetIntentsForConversationRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<PartiteAi.ListIntentsResponse> {
         return core.HttpResponsePromise.fromPromise(this.__getIntentsForConversation(request, requestOptions));
     }
 
     private async __getIntentsForConversation(
         request: PartiteAi.GetIntentsForConversationRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.ListIntentsResponse>> {
         const { conversationId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -487,10 +626,12 @@ export class Conversations {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return {
@@ -549,34 +690,25 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError(
-                    "Timeout exceeded when calling GET /conversations/{conversation_id}/intents.",
-                );
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/conversations/{conversation_id}/intents",
+        );
     }
 
     /**
      * Adds a request specified in JSON to an existing conversation.
      *
      * @param {PartiteAi.CreateConversationRequestRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     import { createReadStream } from "fs";
@@ -590,30 +722,41 @@ export class Conversations {
      */
     public createConversationRequest(
         request: PartiteAi.CreateConversationRequestRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<PartiteAi.CreateRequestResponse> {
         return core.HttpResponsePromise.fromPromise(this.__createConversationRequest(request, requestOptions));
     }
 
     private async __createConversationRequest(
         request: PartiteAi.CreateConversationRequestRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.CreateRequestResponse>> {
-        const _request = await core.newFormData();
-        _request.append("input_message", toJson(request.inputMessage));
+        const _body = await core.newFormData();
+        _body.append("input_message", toJson(request.inputMessage));
+        if (request.requestOptions != null) {
+            _body.append(
+                "request_options",
+                toJson(
+                    serializers.RequestOptions.jsonOrThrow(request.requestOptions, {
+                        unrecognizedObjectKeys: "strip",
+                        omitUndefined: true,
+                    }),
+                ),
+            );
+        }
+
         if (request.attachments != null) {
             for (const _file of request.attachments) {
-                await _request.appendFile("attachments", _file);
+                await _body.appendFile("attachments", _file);
             }
         }
 
-        const _maybeEncodedRequest = await _request.getRequest();
+        const _maybeEncodedRequest = await _body.getRequest();
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                Authorization: await this._getAuthorizationHeader(),
-                ..._maybeEncodedRequest.headers,
-            }),
+            mergeOnlyDefinedHeaders({ ..._maybeEncodedRequest.headers }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -625,13 +768,15 @@ export class Conversations {
             ),
             method: "POST",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "file",
             duplex: _maybeEncodedRequest.duplex,
             body: _maybeEncodedRequest.body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return {
@@ -690,34 +835,25 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError(
-                    "Timeout exceeded when calling POST /conversations/{conversation_id}/intents/{intent_name}.",
-                );
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/conversations/{conversation_id}/intents/{intent_name}",
+        );
     }
 
     /**
      * Retrieves a list of requests that have been made within a particular conversation.
      *
      * @param {PartiteAi.GetConversationRequestsRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.getConversationRequests({
@@ -726,19 +862,20 @@ export class Conversations {
      */
     public getConversationRequests(
         request: PartiteAi.GetConversationRequestsRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<PartiteAi.GetConversationRequestsResponse> {
         return core.HttpResponsePromise.fromPromise(this.__getConversationRequests(request, requestOptions));
     }
 
     private async __getConversationRequests(
         request: PartiteAi.GetConversationRequestsRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.GetConversationRequestsResponse>> {
         const { conversationId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -750,10 +887,12 @@ export class Conversations {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return {
@@ -812,34 +951,25 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError(
-                    "Timeout exceeded when calling GET /conversations/{conversation_id}/requests.",
-                );
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/conversations/{conversation_id}/requests",
+        );
     }
 
     /**
      * Cancels execution of a previously submitted request. Processing will be stopped at the next checkpoint, and the request will have a cancellation event added to its output.
      *
      * @param {PartiteAi.CancelRequestRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.cancelRequest({
@@ -849,19 +979,20 @@ export class Conversations {
      */
     public cancelRequest(
         request: PartiteAi.CancelRequestRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__cancelRequest(request, requestOptions));
     }
 
     private async __cancelRequest(
         request: PartiteAi.CancelRequestRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<void>> {
         const { conversationId, requestId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -873,10 +1004,12 @@ export class Conversations {
             ),
             method: "POST",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return { data: undefined, rawResponse: _response.rawResponse };
@@ -926,34 +1059,25 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError(
-                    "Timeout exceeded when calling POST /conversations/{conversation_id}/requests/{request_id}/cancel.",
-                );
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/conversations/{conversation_id}/requests/{request_id}/cancel",
+        );
     }
 
     /**
      * Used to submit the results of a task event that previously appeared as an output on the request.
      *
      * @param {PartiteAi.CompleteTaskRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.completeTask({
@@ -967,19 +1091,20 @@ export class Conversations {
      */
     public completeTask(
         request: PartiteAi.CompleteTaskRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__completeTask(request, requestOptions));
     }
 
     private async __completeTask(
         request: PartiteAi.CompleteTaskRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<void>> {
         const { conversationId, requestId, taskId, body: _body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -992,12 +1117,20 @@ export class Conversations {
             method: "POST",
             headers: _headers,
             contentType: "application/json",
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
-            body: _body,
+            body: mergeAdditionalBodyParameters(
+                serializers.conversations.completeTask.Request.jsonOrThrow(_body, {
+                    unrecognizedObjectKeys: "strip",
+                    omitUndefined: true,
+                }),
+                requestOptions?.additionalBodyParameters,
+            ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return { data: undefined, rawResponse: _response.rawResponse };
@@ -1047,23 +1180,12 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError(
-                    "Timeout exceeded when calling POST /conversations/{conversation_id}/requests/{request_id}/tasks/{task_id}/complete.",
-                );
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/conversations/{conversation_id}/requests/{request_id}/tasks/{task_id}/complete",
+        );
     }
 
     /**
@@ -1071,22 +1193,21 @@ export class Conversations {
      */
     public getRequestEvents(
         request: PartiteAi.GetRequestEventsRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<core.Stream<PartiteAi.ResponseEventData>> {
         return core.HttpResponsePromise.fromPromise(this.__getRequestEvents(request, requestOptions));
     }
 
     private async __getRequestEvents(
         request: PartiteAi.GetRequestEventsRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<core.Stream<PartiteAi.ResponseEventData>>> {
         const { conversationId, requestId, lastEventId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                Authorization: await this._getAuthorizationHeader(),
-                "Last-Event-ID": lastEventId != null ? lastEventId : undefined,
-            }),
+            mergeOnlyDefinedHeaders({ "Last-Event-ID": lastEventId }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher<ReadableStream>({
@@ -1098,11 +1219,13 @@ export class Conversations {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             responseType: "sse",
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return {
@@ -1120,7 +1243,6 @@ export class Conversations {
                     signal: requestOptions?.abortSignal,
                     eventShape: {
                         type: "sse",
-                        streamTerminator: "[DONE]",
                     },
                 }),
                 rawResponse: _response.rawResponse,
@@ -1171,35 +1293,26 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError(
-                    "Timeout exceeded when calling GET /conversations/{conversation_id}/requests/{request_id}/events.",
-                );
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/conversations/{conversation_id}/requests/{request_id}/events",
+        );
     }
 
     /**
      * Gets the final response of a request. This will block until the request is complete.
      *
      * @param {PartiteAi.GetRequestResponseRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.ConflictError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.getRequestResponse({
@@ -1209,19 +1322,20 @@ export class Conversations {
      */
     public getRequestResponse(
         request: PartiteAi.GetRequestResponseRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<Record<string, unknown>> {
         return core.HttpResponsePromise.fromPromise(this.__getRequestResponse(request, requestOptions));
     }
 
     private async __getRequestResponse(
         request: PartiteAi.GetRequestResponseRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Record<string, unknown>>> {
         const { conversationId, requestId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -1233,10 +1347,12 @@ export class Conversations {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return {
@@ -1306,35 +1422,26 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError(
-                    "Timeout exceeded when calling GET /conversations/{conversation_id}/requests/{request_id}/response.",
-                );
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/conversations/{conversation_id}/requests/{request_id}/response",
+        );
     }
 
     /**
      * If the request is currently waiting for a task to be completed, this endpoint will return the details of the task. It will block until a task is available or the request completes.
      *
      * @param {PartiteAi.GetRequestTaskRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.ConflictError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.getRequestTask({
@@ -1344,19 +1451,20 @@ export class Conversations {
      */
     public getRequestTask(
         request: PartiteAi.GetRequestTaskRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<PartiteAi.GetTaskResponse> {
         return core.HttpResponsePromise.fromPromise(this.__getRequestTask(request, requestOptions));
     }
 
     private async __getRequestTask(
         request: PartiteAi.GetRequestTaskRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.GetTaskResponse>> {
         const { conversationId, requestId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -1368,10 +1476,12 @@ export class Conversations {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return {
@@ -1441,34 +1551,25 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError(
-                    "Timeout exceeded when calling GET /conversations/{conversation_id}/requests/{request_id}/task.",
-                );
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/conversations/{conversation_id}/requests/{request_id}/task",
+        );
     }
 
     /**
      * Adds assets to an existing conversation.
      *
      * @param {PartiteAi.AttachAssetsToConversationRequest} request
-     * @param {Conversations.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     import { createReadStream } from "fs";
@@ -1479,27 +1580,26 @@ export class Conversations {
      */
     public attachAssetsToConversation(
         request: PartiteAi.AttachAssetsToConversationRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<PartiteAi.AttachAssetsToConversationResponse> {
         return core.HttpResponsePromise.fromPromise(this.__attachAssetsToConversation(request, requestOptions));
     }
 
     private async __attachAssetsToConversation(
         request: PartiteAi.AttachAssetsToConversationRequest,
-        requestOptions?: Conversations.RequestOptions,
+        requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.AttachAssetsToConversationResponse>> {
-        const _request = await core.newFormData();
+        const _body = await core.newFormData();
         for (const _file of request.attachments) {
-            await _request.appendFile("attachments", _file);
+            await _body.appendFile("attachments", _file);
         }
 
-        const _maybeEncodedRequest = await _request.getRequest();
+        const _maybeEncodedRequest = await _body.getRequest();
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
             this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                Authorization: await this._getAuthorizationHeader(),
-                ..._maybeEncodedRequest.headers,
-            }),
+            mergeOnlyDefinedHeaders({ ..._maybeEncodedRequest.headers }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -1511,13 +1611,15 @@ export class Conversations {
             ),
             method: "POST",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "file",
             duplex: _maybeEncodedRequest.duplex,
             body: _maybeEncodedRequest.body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
         });
         if (_response.ok) {
             return {
@@ -1576,35 +1678,127 @@ export class Conversations {
             }
         }
 
-        switch (_response.error.reason) {
-            case "non-json":
-                throw new errors.PartiteAiError({
-                    statusCode: _response.error.statusCode,
-                    body: _response.error.rawBody,
-                    rawResponse: _response.rawResponse,
-                });
-            case "timeout":
-                throw new errors.PartiteAiTimeoutError(
-                    "Timeout exceeded when calling POST /conversations/{conversation_id}/assets.",
-                );
-            case "unknown":
-                throw new errors.PartiteAiError({
-                    message: _response.error.errorMessage,
-                    rawResponse: _response.rawResponse,
-                });
-        }
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/conversations/{conversation_id}/assets",
+        );
     }
 
-    protected async _getAuthorizationHeader(): Promise<string | undefined> {
-        const keyId = (await core.Supplier.get(this._options.keyId)) ?? process?.env.PARTITE_API_KEY_ID;
-        const keySecret = (await core.Supplier.get(this._options.keySecret)) ?? process?.env.PARTITE_API_KEY_SECRET;
-        if (keyId != null && keySecret != null) {
-            return core.BasicAuth.toAuthorizationHeader({
-                username: keyId,
-                password: keySecret,
-            });
+    /**
+     * Returns the conversation that was created with the given `external_id`.
+     *
+     * @param {PartiteAi.GetConversationByExternalIdRequest} request
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link PartiteAi.BadRequestError}
+     * @throws {@link PartiteAi.NotFoundError}
+     * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
+     *
+     * @example
+     *     await client.conversations.getConversationByExternalId({
+     *         externalId: "external_id"
+     *     })
+     */
+    public getConversationByExternalId(
+        request: PartiteAi.GetConversationByExternalIdRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): core.HttpResponsePromise<PartiteAi.Conversation> {
+        return core.HttpResponsePromise.fromPromise(this.__getConversationByExternalId(request, requestOptions));
+    }
+
+    private async __getConversationByExternalId(
+        request: PartiteAi.GetConversationByExternalIdRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<PartiteAi.Conversation>> {
+        const { externalId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PartiteAiEnvironment.Default,
+                `conversations/lookup/external-id/${core.url.encodePathParam(externalId)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.Conversation.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    skipValidation: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
         }
 
-        return undefined;
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new PartiteAi.BadRequestError(
+                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new PartiteAi.NotFoundError(
+                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new PartiteAi.InternalServerError(
+                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PartiteAiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/conversations/lookup/external-id/{external_id}",
+        );
     }
 }

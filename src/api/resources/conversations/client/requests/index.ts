@@ -4,6 +4,8 @@ export type { CompleteTaskRequest } from "./CompleteTaskRequest.js";
 export type { CreateConversationRequestRequest } from "./CreateConversationRequestRequest.js";
 export type { CreateConversationWithInitialRequestRequest } from "./CreateConversationWithInitialRequestRequest.js";
 export type { CreateEmptyConversationRequest } from "./CreateEmptyConversationRequest.js";
+export type { GetConversationByExternalIdRequest } from "./GetConversationByExternalIdRequest.js";
+export type { GetConversationRequest } from "./GetConversationRequest.js";
 export type { GetConversationRequestsRequest } from "./GetConversationRequestsRequest.js";
 export type { GetIntentsForConversationRequest } from "./GetIntentsForConversationRequest.js";
 export type { GetIntentsForNewConversationRequest } from "./GetIntentsForNewConversationRequest.js";

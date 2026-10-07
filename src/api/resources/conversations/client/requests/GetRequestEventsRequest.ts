@@ -1,11 +1,8 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 /**
  * @example
  *     {
- *         lastEventId: "Last-Event-ID",
  *         conversationId: "conversation_id",
  *         requestId: "request_id"
  *     }

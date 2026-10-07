@@ -1,23 +1,28 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 import * as PartiteAi from "../../src/api/index";
 import { PartiteAiClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
-describe("Conversations", () => {
+describe("ConversationsClient", () => {
     test("createEmptyConversation (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
-
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
         const rawResponseBody = {
             conversation_id: "conversation_id",
             intents: [{ name: "name", description: "description", schema: { key: "value" }, responses: [{}] }],
         };
+
         server
             .mockEndpoint()
             .post("/conversations/new")
+            .jsonBody(rawRequestBody)
             .respondWith()
             .statusCode(200)
             .jsonBody(rawResponseBody)
@@ -25,8 +30,6 @@ describe("Conversations", () => {
 
         const response = await client.conversations.createEmptyConversation({
             meshId: "mesh_id",
-            versionOrdinal: 1,
-            versionLabel: "version_label",
         });
         expect(response).toEqual({
             conversationId: "conversation_id",
@@ -45,12 +48,19 @@ describe("Conversations", () => {
 
     test("createEmptyConversation (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
-
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .post("/conversations/new")
+            .jsonBody(rawRequestBody)
             .respondWith()
             .statusCode(400)
             .jsonBody(rawResponseBody)
@@ -65,12 +75,19 @@ describe("Conversations", () => {
 
     test("createEmptyConversation (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
-
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .post("/conversations/new")
+            .jsonBody(rawRequestBody)
             .respondWith()
             .statusCode(404)
             .jsonBody(rawResponseBody)
@@ -85,12 +102,46 @@ describe("Conversations", () => {
 
     test("createEmptyConversation (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
-
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .post("/conversations/new")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.createEmptyConversation({
+                meshId: "mesh_id",
+            });
+        }).rejects.toThrow(PartiteAi.ConflictError);
+    });
+
+    test("createEmptyConversation (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .post("/conversations/new")
+            .jsonBody(rawRequestBody)
             .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
@@ -105,11 +156,17 @@ describe("Conversations", () => {
 
     test("getIntentsForNewConversation (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = {
             intents: [{ name: "name", description: "description", schema: { key: "value" }, responses: [{}] }],
         };
+
         server
             .mockEndpoint()
             .get("/conversations/new/intents")
@@ -120,8 +177,6 @@ describe("Conversations", () => {
 
         const response = await client.conversations.getIntentsForNewConversation({
             meshId: "mesh_id",
-            versionOrdinal: 1,
-            versionLabel: "version_label",
         });
         expect(response).toEqual({
             intents: [
@@ -139,9 +194,15 @@ describe("Conversations", () => {
 
     test("getIntentsForNewConversation (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/new/intents")
@@ -159,9 +220,15 @@ describe("Conversations", () => {
 
     test("getIntentsForNewConversation (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/new/intents")
@@ -179,9 +246,15 @@ describe("Conversations", () => {
 
     test("getIntentsForNewConversation (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/new/intents")
@@ -197,13 +270,143 @@ describe("Conversations", () => {
         }).rejects.toThrow(PartiteAi.InternalServerError);
     });
 
+    test("getConversation (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            conversation_id: "conversation_id",
+            external_id: "external_id",
+            mesh_id: "mesh_id",
+            mesh_version_id: "mesh_version_id",
+            tags: [{ name: "name", value: "value" }],
+            created_at: "2024-01-15T09:30:00Z",
+            updated_at: "2024-01-15T09:30:00Z",
+        };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.conversations.getConversation({
+            conversationId: "conversation_id",
+        });
+        expect(response).toEqual({
+            conversationId: "conversation_id",
+            externalId: "external_id",
+            meshId: "mesh_id",
+            meshVersionId: "mesh_version_id",
+            tags: [
+                {
+                    name: "name",
+                    value: "value",
+                },
+            ],
+            createdAt: new Date("2024-01-15T09:30:00.000Z"),
+            updatedAt: new Date("2024-01-15T09:30:00.000Z"),
+        });
+    });
+
+    test("getConversation (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getConversation({
+                conversationId: "conversation_id",
+            });
+        }).rejects.toThrow(PartiteAi.BadRequestError);
+    });
+
+    test("getConversation (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getConversation({
+                conversationId: "conversation_id",
+            });
+        }).rejects.toThrow(PartiteAi.NotFoundError);
+    });
+
+    test("getConversation (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getConversation({
+                conversationId: "conversation_id",
+            });
+        }).rejects.toThrow(PartiteAi.InternalServerError);
+    });
+
     test("getIntentsForConversation (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = {
             intents: [{ name: "name", description: "description", schema: { key: "value" }, responses: [{}] }],
         };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/intents")
@@ -231,9 +434,15 @@ describe("Conversations", () => {
 
     test("getIntentsForConversation (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/intents")
@@ -251,9 +460,15 @@ describe("Conversations", () => {
 
     test("getIntentsForConversation (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/intents")
@@ -271,9 +486,15 @@ describe("Conversations", () => {
 
     test("getIntentsForConversation (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/intents")
@@ -291,7 +512,12 @@ describe("Conversations", () => {
 
     test("getConversationRequests (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = {
             requests: [
@@ -299,10 +525,18 @@ describe("Conversations", () => {
                     request_id: "request_id",
                     input_message: { key: "value" },
                     status: "active",
-                    events: [{ type: "task", id: "id", data: { input: { key: "value" }, task_type: "task_type" } }],
+                    tags: [{ name: "name", value: "value" }],
+                    events: [
+                        {
+                            type: "task",
+                            id: "id",
+                            data: { input: { key: "value" }, task_type: "task_type", output_schema: { key: "value" } },
+                        },
+                    ],
                 },
             ],
         };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests")
@@ -322,6 +556,12 @@ describe("Conversations", () => {
                         key: "value",
                     },
                     status: "active",
+                    tags: [
+                        {
+                            name: "name",
+                            value: "value",
+                        },
+                    ],
                     events: [
                         {
                             type: "task",
@@ -331,6 +571,9 @@ describe("Conversations", () => {
                                     key: "value",
                                 },
                                 taskType: "task_type",
+                                outputSchema: {
+                                    key: "value",
+                                },
                             },
                         },
                     ],
@@ -341,9 +584,15 @@ describe("Conversations", () => {
 
     test("getConversationRequests (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests")
@@ -361,9 +610,15 @@ describe("Conversations", () => {
 
     test("getConversationRequests (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests")
@@ -381,9 +636,15 @@ describe("Conversations", () => {
 
     test("getConversationRequests (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests")
@@ -401,7 +662,12 @@ describe("Conversations", () => {
 
     test("cancelRequest (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         server
             .mockEndpoint()
@@ -419,9 +685,15 @@ describe("Conversations", () => {
 
     test("cancelRequest (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .post("/conversations/conversation_id/requests/request_id/cancel")
@@ -440,9 +712,15 @@ describe("Conversations", () => {
 
     test("cancelRequest (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .post("/conversations/conversation_id/requests/request_id/cancel")
@@ -461,9 +739,15 @@ describe("Conversations", () => {
 
     test("cancelRequest (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .post("/conversations/conversation_id/requests/request_id/cancel")
@@ -482,7 +766,12 @@ describe("Conversations", () => {
 
     test("completeTask (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
         const rawRequestBody = { key: "value" };
 
         server
@@ -506,9 +795,15 @@ describe("Conversations", () => {
 
     test("completeTask (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
-        const rawRequestBody = { key: "value" };
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { string: { key: "value" } };
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .post("/conversations/conversation_id/requests/request_id/tasks/task_id/complete")
@@ -524,7 +819,9 @@ describe("Conversations", () => {
                 requestId: "request_id",
                 taskId: "task_id",
                 body: {
-                    key: "value",
+                    string: {
+                        key: "value",
+                    },
                 },
             });
         }).rejects.toThrow(PartiteAi.BadRequestError);
@@ -532,9 +829,15 @@ describe("Conversations", () => {
 
     test("completeTask (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
-        const rawRequestBody = { key: "value" };
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { string: { key: "value" } };
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .post("/conversations/conversation_id/requests/request_id/tasks/task_id/complete")
@@ -550,7 +853,9 @@ describe("Conversations", () => {
                 requestId: "request_id",
                 taskId: "task_id",
                 body: {
-                    key: "value",
+                    string: {
+                        key: "value",
+                    },
                 },
             });
         }).rejects.toThrow(PartiteAi.NotFoundError);
@@ -558,9 +863,15 @@ describe("Conversations", () => {
 
     test("completeTask (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
-        const rawRequestBody = { key: "value" };
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { string: { key: "value" } };
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .post("/conversations/conversation_id/requests/request_id/tasks/task_id/complete")
@@ -576,17 +887,151 @@ describe("Conversations", () => {
                 requestId: "request_id",
                 taskId: "task_id",
                 body: {
-                    key: "value",
+                    string: {
+                        key: "value",
+                    },
                 },
+            });
+        }).rejects.toThrow(PartiteAi.InternalServerError);
+    });
+
+    test("getRequestEvents (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody =
+            'event: \ndata: {"id":"id","data":{"input":{"key":"value"},"task_type":"task_type","output_schema":{"key":"value"}},"type":"task"}\n\n';
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id/requests/request_id/events")
+            .respondWith()
+            .statusCode(200)
+            .sseBody(rawResponseBody)
+            .build();
+
+        const response = await client.conversations.getRequestEvents({
+            conversationId: "conversation_id",
+            requestId: "request_id",
+        });
+        const events: unknown[] = [];
+        for await (const event of response) {
+            events.push(event);
+        }
+        expect(events).toEqual([
+            {
+                type: "task",
+                id: "id",
+                data: {
+                    input: {
+                        key: "value",
+                    },
+                    taskType: "task_type",
+                    outputSchema: {
+                        key: "value",
+                    },
+                },
+            },
+        ]);
+    });
+
+    test("getRequestEvents (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id/requests/request_id/events")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getRequestEvents({
+                conversationId: "conversation_id",
+                requestId: "request_id",
+            });
+        }).rejects.toThrow(PartiteAi.BadRequestError);
+    });
+
+    test("getRequestEvents (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id/requests/request_id/events")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getRequestEvents({
+                conversationId: "conversation_id",
+                requestId: "request_id",
+            });
+        }).rejects.toThrow(PartiteAi.NotFoundError);
+    });
+
+    test("getRequestEvents (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id/requests/request_id/events")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getRequestEvents({
+                conversationId: "conversation_id",
+                requestId: "request_id",
             });
         }).rejects.toThrow(PartiteAi.InternalServerError);
     });
 
     test("getRequestResponse (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests/request_id/response")
@@ -606,9 +1051,15 @@ describe("Conversations", () => {
 
     test("getRequestResponse (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests/request_id/response")
@@ -627,9 +1078,15 @@ describe("Conversations", () => {
 
     test("getRequestResponse (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests/request_id/response")
@@ -648,9 +1105,15 @@ describe("Conversations", () => {
 
     test("getRequestResponse (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests/request_id/response")
@@ -669,9 +1132,15 @@ describe("Conversations", () => {
 
     test("getRequestResponse (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests/request_id/response")
@@ -690,9 +1159,18 @@ describe("Conversations", () => {
 
     test("getRequestTask (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
-        const rawResponseBody = { task_id: "task_id", data: { input: { key: "value" }, task_type: "task_type" } };
+        const rawResponseBody = {
+            task_id: "task_id",
+            data: { input: { key: "value" }, task_type: "task_type", output_schema: { key: "value" } },
+        };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests/request_id/task")
@@ -712,15 +1190,24 @@ describe("Conversations", () => {
                     key: "value",
                 },
                 taskType: "task_type",
+                outputSchema: {
+                    key: "value",
+                },
             },
         });
     });
 
     test("getRequestTask (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests/request_id/task")
@@ -739,9 +1226,15 @@ describe("Conversations", () => {
 
     test("getRequestTask (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests/request_id/task")
@@ -760,9 +1253,15 @@ describe("Conversations", () => {
 
     test("getRequestTask (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests/request_id/task")
@@ -781,9 +1280,15 @@ describe("Conversations", () => {
 
     test("getRequestTask (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({ keyId: "test", keySecret: "test", environment: server.baseUrl });
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
 
         const rawResponseBody = { error: "error" };
+
         server
             .mockEndpoint()
             .get("/conversations/conversation_id/requests/request_id/task")
@@ -796,6 +1301,130 @@ describe("Conversations", () => {
             return await client.conversations.getRequestTask({
                 conversationId: "conversation_id",
                 requestId: "request_id",
+            });
+        }).rejects.toThrow(PartiteAi.InternalServerError);
+    });
+
+    test("getConversationByExternalID (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            conversation_id: "conversation_id",
+            external_id: "external_id",
+            mesh_id: "mesh_id",
+            mesh_version_id: "mesh_version_id",
+            tags: [{ name: "name", value: "value" }],
+            created_at: "2024-01-15T09:30:00Z",
+            updated_at: "2024-01-15T09:30:00Z",
+        };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/lookup/external-id/external_id")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.conversations.getConversationByExternalId({
+            externalId: "external_id",
+        });
+        expect(response).toEqual({
+            conversationId: "conversation_id",
+            externalId: "external_id",
+            meshId: "mesh_id",
+            meshVersionId: "mesh_version_id",
+            tags: [
+                {
+                    name: "name",
+                    value: "value",
+                },
+            ],
+            createdAt: new Date("2024-01-15T09:30:00.000Z"),
+            updatedAt: new Date("2024-01-15T09:30:00.000Z"),
+        });
+    });
+
+    test("getConversationByExternalID (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/lookup/external-id/external_id")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getConversationByExternalId({
+                externalId: "external_id",
+            });
+        }).rejects.toThrow(PartiteAi.BadRequestError);
+    });
+
+    test("getConversationByExternalID (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/lookup/external-id/external_id")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getConversationByExternalId({
+                externalId: "external_id",
+            });
+        }).rejects.toThrow(PartiteAi.NotFoundError);
+    });
+
+    test("getConversationByExternalID (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/lookup/external-id/external_id")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getConversationByExternalId({
+                externalId: "external_id",
             });
         }).rejects.toThrow(PartiteAi.InternalServerError);
     });

@@ -1,6 +1,4 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 import type * as PartiteAi from "../index.js";
 
@@ -13,7 +11,7 @@ export type MessageEventData =
     | PartiteAi.MessageEventData.Message
     | PartiteAi.MessageEventData.Thinking
     | PartiteAi.MessageEventData.Response
-    | PartiteAi.MessageEventData.Error_
+    | PartiteAi.MessageEventData.Error
     | PartiteAi.MessageEventData.Cancel;
 
 export namespace MessageEventData {
@@ -37,7 +35,7 @@ export namespace MessageEventData {
         type: "response";
     }
 
-    export interface Error_ extends PartiteAi.ErrorEventDetails {
+    export interface Error extends PartiteAi.ErrorEventDetails {
         type: "error";
     }
 

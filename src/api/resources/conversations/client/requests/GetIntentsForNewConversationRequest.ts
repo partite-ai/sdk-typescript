@@ -1,13 +1,9 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 /**
  * @example
  *     {
- *         meshId: "mesh_id",
- *         versionOrdinal: 1,
- *         versionLabel: "version_label"
+ *         meshId: "mesh_id"
  *     }
  */
 export interface GetIntentsForNewConversationRequest {

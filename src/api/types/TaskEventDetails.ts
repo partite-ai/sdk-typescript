@@ -1,6 +1,4 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 import type * as PartiteAi from "../index.js";
 
@@ -10,5 +8,5 @@ import type * as PartiteAi from "../index.js";
 export interface TaskEventDetails {
     /** The ID of the task event */
     id: string;
-    data: PartiteAi.TaskEventDetailsData;
+    data: PartiteAi.TaskData;
 }

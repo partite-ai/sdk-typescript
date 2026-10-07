@@ -1,6 +1,4 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
 /**
  * @example
@@ -20,5 +18,6 @@ export interface CompleteTaskRequest {
     requestId: string;
     /** The ID of the task to complete */
     taskId: string;
-    body?: unknown;
+    /** An object conforming to the task's `output_schema`. */
+    body: Record<string, unknown>;
 }

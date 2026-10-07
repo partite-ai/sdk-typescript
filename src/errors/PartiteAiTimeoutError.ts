@@ -1,10 +1,18 @@
-/**
- * This file was auto-generated from our API Definition.
- */
+//  This file was auto-generated from our API Definition.
 
-export class PartiteAiTimeoutError extends Error {
-    constructor(message: string) {
-        super(message);
-        Object.setPrototypeOf(this, PartiteAiTimeoutError.prototype);
+import * as errors from "./index.js";
+
+export class PartiteAiTimeoutError extends errors.PartiteAiError {
+    constructor(message: string, opts?: { cause?: unknown }) {
+        super({
+            message: message,
+            cause: opts?.cause,
+        });
+        Object.setPrototypeOf(this, new.target.prototype);
+        if (Error.captureStackTrace) {
+            Error.captureStackTrace(this, this.constructor);
+        }
+
+        this.name = "PartiteAiTimeoutError";
     }
 }
