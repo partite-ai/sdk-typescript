@@ -1,0 +1,25 @@
+{
+    "name": "conversation-cli-example",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Example: start a Partite AI conversation and stream its events",
+    "type": "module",
+    "bin": {
+        "conversation-cli": "./dist/index.js"
+    },
+    "scripts": {
+        "build": "tsc",
+        "typecheck": "tsc --noEmit",
+        "start": "node dist/index.js"
+    },
+    "dependencies": {
+        "@partite-ai/sdk": "file:../.."
+    },
+    "devDependencies": {
+        "@types/node": "^20.0.0",
+        "typescript": "~5.9.3"
+    },
+    "engines": {
+        "node": ">=20.0.0"
+    }
+}
