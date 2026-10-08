@@ -65,8 +65,8 @@ export function normalizeClientOptions<T extends BaseClientOptions = BaseClientO
         {
             "X-Fern-Language": "JavaScript",
             "X-Fern-SDK-Name": "@partite-ai/sdk",
-            "X-Fern-SDK-Version": "0.0.0",
-            "User-Agent": core.getUserAgent("@partite-ai/sdk", "0.0.0"),
+            "X-Fern-SDK-Version": "1.0.0-beta3",
+            "User-Agent": core.getUserAgent("@partite-ai/sdk", "1.0.0-beta3"),
         },
         options?.headers,
     );
