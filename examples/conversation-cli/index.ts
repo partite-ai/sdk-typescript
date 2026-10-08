@@ -117,8 +117,8 @@ async function streamEvents(client: PartiteAiClient, conversationId: string, req
             case "error":
                 console.log(`[error] ${event.data}`);
                 return false;
-            case "cancel":
-                console.log(`[cancel] ${event.data}`);
+            case "cancelled":
+                console.log(`[cancelled] ${event.data}`);
                 return false;
             case "server_error":
                 console.log(`[server_error] ${event.error}`);

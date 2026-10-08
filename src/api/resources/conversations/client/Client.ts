@@ -90,7 +90,7 @@ export class ConversationsClient {
                 requestOptions?.additionalBodyParameters,
             ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            maxRetries: 0,
             abortSignal: requestOptions?.abortSignal,
             fetchFn: this._options?.fetch,
             logging: this._options.logging,
@@ -385,7 +385,7 @@ export class ConversationsClient {
             duplex: _maybeEncodedRequest.duplex,
             body: _maybeEncodedRequest.body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            maxRetries: 0,
             abortSignal: requestOptions?.abortSignal,
             fetchFn: this._options?.fetch,
             logging: this._options.logging,
@@ -773,7 +773,7 @@ export class ConversationsClient {
             duplex: _maybeEncodedRequest.duplex,
             body: _maybeEncodedRequest.body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            maxRetries: 0,
             abortSignal: requestOptions?.abortSignal,
             fetchFn: this._options?.fetch,
             logging: this._options.logging,
@@ -967,6 +967,7 @@ export class ConversationsClient {
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
+     * @throws {@link PartiteAi.ConflictError}
      * @throws {@link PartiteAi.InternalServerError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
@@ -1030,6 +1031,17 @@ export class ConversationsClient {
                     );
                 case 404:
                     throw new PartiteAi.NotFoundError(
+                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new PartiteAi.ConflictError(
                         serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
@@ -1189,7 +1201,7 @@ export class ConversationsClient {
     }
 
     /**
-     * Gets the results of a request, as a stream of events. This allows for real-time updates and progress tracking.
+     * Gets the results of a request, as a stream of events. This allows for real-time updates and progress tracking. The Accept header selects the format: `text/event-stream` streams as SSE, and `application/x-ndjson` or `application/jsonl` streams as JSON lines. With no Accept header, or `* /*`, the format is `text/event-stream`. An Accept header that allows none of these returns 406.
      */
     public getRequestEvents(
         request: PartiteAi.GetRequestEventsRequest,
@@ -1264,6 +1276,17 @@ export class ConversationsClient {
                     );
                 case 404:
                     throw new PartiteAi.NotFoundError(
+                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 406:
+                    throw new PartiteAi.NotAcceptableError(
                         serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
@@ -1616,7 +1639,7 @@ export class ConversationsClient {
             duplex: _maybeEncodedRequest.duplex,
             body: _maybeEncodedRequest.body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            maxRetries: 0,
             abortSignal: requestOptions?.abortSignal,
             fetchFn: this._options?.fetch,
             logging: this._options.logging,

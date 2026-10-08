@@ -12,7 +12,7 @@ export type MessageEventData =
     | PartiteAi.MessageEventData.Thinking
     | PartiteAi.MessageEventData.Response
     | PartiteAi.MessageEventData.Error
-    | PartiteAi.MessageEventData.Cancel;
+    | PartiteAi.MessageEventData.Cancelled;
 
 export namespace MessageEventData {
     export interface Task extends PartiteAi.TaskEventDetails {
@@ -39,7 +39,7 @@ export namespace MessageEventData {
         type: "error";
     }
 
-    export interface Cancel extends PartiteAi.CancelEventDetails {
-        type: "cancel";
+    export interface Cancelled extends PartiteAi.CancelEventDetails {
+        type: "cancelled";
     }
 }

@@ -27,37 +27,20 @@ export class NotificationChannelsClient {
     }
 
     /**
-     * Reads the event queue of a notification channel. Every request output of every conversation created with this channel appears here, across conversations, in a single resumable sequence. The request Content-Type selects the mode: `text/event-stream` (default) streams as SSE, `application/x-ndjson` or `application/jsonl` streams as JSON lines, and `application/json` returns one page and closes. A channel that has not been created returns 404. A created channel with no events reads as empty; streams wait for the first event.
-     *
-     * @param {PartiteAi.GetNotificationChannelEventsRequest} request
-     * @param {NotificationChannelsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link PartiteAi.BadRequestError}
-     * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.InternalServerError}
-     * @throws {@link errors.PartiteAiError}
-     * @throws {@link errors.PartiteAiTimeoutError}
-     *
-     * @example
-     *     await client.notificationChannels.getNotificationChannelEvents({
-     *         notificationChannelId: "notification_channel_id"
-     *     })
+     * Reads the event queue of a notification channel. Every request output of every conversation created with this channel appears here, across conversations, in a single resumable sequence. The Accept header selects the mode: `text/event-stream` streams as SSE, `application/x-ndjson` or `application/jsonl` streams as JSON lines, and `application/json` returns one page and closes. With no Accept header, or `* /*`, the mode is `text/event-stream`. An Accept header that allows none of these returns 406. A channel that has not been created returns 404. A created channel with no events reads as empty; streams wait for the first event.
      */
     public getNotificationChannelEvents(
         request: PartiteAi.GetNotificationChannelEventsRequest,
         requestOptions?: NotificationChannelsClient.RequestOptions,
-    ): core.HttpResponsePromise<PartiteAi.NotificationChannelEventList> {
+    ): core.HttpResponsePromise<core.Stream<PartiteAi.NotificationChannelStreamData>> {
         return core.HttpResponsePromise.fromPromise(this.__getNotificationChannelEvents(request, requestOptions));
     }
 
     private async __getNotificationChannelEvents(
         request: PartiteAi.GetNotificationChannelEventsRequest,
         requestOptions?: NotificationChannelsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<PartiteAi.NotificationChannelEventList>> {
-        const { notificationChannelId, limit, lastEventId } = request;
-        const _queryParams: Record<string, unknown> = {
-            limit,
-        };
+    ): Promise<core.WithRawResponse<core.Stream<PartiteAi.NotificationChannelStreamData>>> {
+        const { notificationChannelId, lastEventId } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -65,7 +48,7 @@ export class NotificationChannelsClient {
             mergeOnlyDefinedHeaders({ "Last-Event-ID": lastEventId }),
             requestOptions?.headers,
         );
-        const _response = await core.fetcher({
+        const _response = await core.fetcher<ReadableStream>({
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
@@ -74,11 +57,8 @@ export class NotificationChannelsClient {
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url
-                .queryBuilder()
-                .addMany(_queryParams)
-                .mergeAdditional(requestOptions?.queryParams)
-                .build(),
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            responseType: "sse",
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -87,12 +67,21 @@ export class NotificationChannelsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.NotificationChannelEventList.parseOrThrow(_response.body, {
-                    unrecognizedObjectKeys: "passthrough",
-                    allowUnrecognizedUnionMembers: true,
-                    allowUnrecognizedEnumValues: true,
-                    skipValidation: true,
-                    breadcrumbsPrefix: ["response"],
+                data: new core.Stream({
+                    stream: _response.body,
+                    parse: async (data) => {
+                        return serializers.NotificationChannelStreamData.parseOrThrow(data, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        });
+                    },
+                    signal: requestOptions?.abortSignal,
+                    eventShape: {
+                        type: "sse",
+                    },
                 }),
                 rawResponse: _response.rawResponse,
             };
@@ -113,6 +102,17 @@ export class NotificationChannelsClient {
                     );
                 case 404:
                     throw new PartiteAi.NotFoundError(
+                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 406:
+                    throw new PartiteAi.NotAcceptableError(
                         serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,

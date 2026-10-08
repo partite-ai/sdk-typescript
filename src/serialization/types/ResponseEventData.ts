@@ -23,7 +23,7 @@ export const ResponseEventData: core.serialization.Schema<
         thinking: ThinkingEventDetails,
         response: ResponseEventDetails,
         error: ErrorEventDetails,
-        cancel: CancelEventDetails,
+        cancelled: CancelEventDetails,
         server_error: ServerErrorEventDetails,
     })
     .transform<PartiteAi.ResponseEventData>({
@@ -39,7 +39,7 @@ export declare namespace ResponseEventData {
         | ResponseEventData.Thinking
         | ResponseEventData.Response
         | ResponseEventData.Error
-        | ResponseEventData.Cancel
+        | ResponseEventData.Cancelled
         | ResponseEventData.ServerError;
 
     export interface Task extends TaskEventDetails.Raw {
@@ -66,8 +66,8 @@ export declare namespace ResponseEventData {
         type: "error";
     }
 
-    export interface Cancel extends CancelEventDetails.Raw {
-        type: "cancel";
+    export interface Cancelled extends CancelEventDetails.Raw {
+        type: "cancelled";
     }
 
     export interface ServerError extends ServerErrorEventDetails.Raw {

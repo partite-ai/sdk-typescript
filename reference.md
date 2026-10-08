@@ -611,7 +611,7 @@ await client.conversations.completeTask({
 <dl>
 <dd>
 
-Gets the results of a request, as a stream of events. This allows for real-time updates and progress tracking.
+Gets the results of a request, as a stream of events. This allows for real-time updates and progress tracking. The Accept header selects the format: `text/event-stream` streams as SSE, and `application/x-ndjson` or `application/jsonl` streams as JSON lines. With no Accept header, or `* /*`, the format is `text/event-stream`. An Accept header that allows none of these returns 406.
 </dd>
 </dl>
 </dd>
@@ -932,7 +932,7 @@ await client.conversations.getConversationByExternalId({
 </details>
 
 ## Notification Channels
-<details><summary><code>client.notificationChannels.<a href="/src/api/resources/notificationChannels/client/Client.ts">getNotificationChannelEvents</a>({ ...params }) -> PartiteAi.NotificationChannelEventList</code></summary>
+<details><summary><code>client.notificationChannels.<a href="/src/api/resources/notificationChannels/client/Client.ts">getNotificationChannelEvents</a>({ ...params }) -> core.Stream&lt;PartiteAi.NotificationChannelStreamData&gt;</code></summary>
 <dl>
 <dd>
 
@@ -944,7 +944,7 @@ await client.conversations.getConversationByExternalId({
 <dl>
 <dd>
 
-Reads the event queue of a notification channel. Every request output of every conversation created with this channel appears here, across conversations, in a single resumable sequence. The request Content-Type selects the mode: `text/event-stream` (default) streams as SSE, `application/x-ndjson` or `application/jsonl` streams as JSON lines, and `application/json` returns one page and closes. A channel that has not been created returns 404. A created channel with no events reads as empty; streams wait for the first event.
+Reads the event queue of a notification channel. Every request output of every conversation created with this channel appears here, across conversations, in a single resumable sequence. The Accept header selects the mode: `text/event-stream` streams as SSE, `application/x-ndjson` or `application/jsonl` streams as JSON lines, and `application/json` returns one page and closes. With no Accept header, or `* /*`, the mode is `text/event-stream`. An Accept header that allows none of these returns 406. A channel that has not been created returns 404. A created channel with no events reads as empty; streams wait for the first event.
 </dd>
 </dl>
 </dd>
@@ -959,9 +959,12 @@ Reads the event queue of a notification channel. Every request output of every c
 <dd>
 
 ```typescript
-await client.notificationChannels.getNotificationChannelEvents({
+const response = await client.notificationChannels.getNotificationChannelEvents({
     notificationChannelId: "notification_channel_id"
 });
+for await (const item of response) {
+    console.log(item);
+}
 
 ```
 </dd>

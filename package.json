@@ -1,6 +1,6 @@
 {
     "name": "@partite-ai/sdk",
-    "version": "1.0.0-beta2",
+    "version": "0.0.0",
     "private": false,
     "repository": {
         "type": "git",

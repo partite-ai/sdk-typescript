@@ -14,58 +14,46 @@ describe("NotificationChannelsClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = {
-            events: [
-                {
-                    id: "id",
-                    conversation_id: "conversation_id",
-                    conversation_external_id: "conversation_external_id",
-                    request_id: "request_id",
-                    output: {
-                        type: "task",
-                        id: "id",
-                        data: { input: { key: "value" }, task_type: "task_type", output_schema: { key: "value" } },
-                    },
-                },
-            ],
-            next: "next",
-        };
+        const rawResponseBody =
+            'event: \ndata: {"type":"notification","id":"id","conversation_id":"conversation_id","conversation_external_id":"conversation_external_id","request_id":"request_id","output":{"id":"id","data":{"input":{"key":"value"},"task_type":"task_type","output_schema":{"key":"value"}},"type":"task"}}\n\n';
 
         server
             .mockEndpoint()
             .get("/notification-channels/notification_channel_id/events")
             .respondWith()
             .statusCode(200)
-            .jsonBody(rawResponseBody)
+            .sseBody(rawResponseBody)
             .build();
 
         const response = await client.notificationChannels.getNotificationChannelEvents({
             notificationChannelId: "notification_channel_id",
         });
-        expect(response).toEqual({
-            events: [
-                {
+        const events: unknown[] = [];
+        for await (const event of response) {
+            events.push(event);
+        }
+        expect(events).toEqual([
+            {
+                type: "notification",
+                id: "id",
+                conversationId: "conversation_id",
+                conversationExternalId: "conversation_external_id",
+                requestId: "request_id",
+                output: {
+                    type: "task",
                     id: "id",
-                    conversationId: "conversation_id",
-                    conversationExternalId: "conversation_external_id",
-                    requestId: "request_id",
-                    output: {
-                        type: "task",
-                        id: "id",
-                        data: {
-                            input: {
-                                key: "value",
-                            },
-                            taskType: "task_type",
-                            outputSchema: {
-                                key: "value",
-                            },
+                    data: {
+                        input: {
+                            key: "value",
+                        },
+                        taskType: "task_type",
+                        outputSchema: {
+                            key: "value",
                         },
                     },
                 },
-            ],
-            next: "next",
-        });
+            },
+        ]);
     });
 
     test("getNotificationChannelEvents (2)", async () => {
@@ -121,6 +109,32 @@ describe("NotificationChannelsClient", () => {
     });
 
     test("getNotificationChannelEvents (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/notification-channels/notification_channel_id/events")
+            .respondWith()
+            .statusCode(406)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notificationChannels.getNotificationChannelEvents({
+                notificationChannelId: "notification_channel_id",
+            });
+        }).rejects.toThrow(PartiteAi.NotAcceptableError);
+    });
+
+    test("getNotificationChannelEvents (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new PartiteAiClient({
             maxRetries: 0,

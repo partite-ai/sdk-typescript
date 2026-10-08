@@ -20,7 +20,7 @@ export const MessageEventData: core.serialization.Schema<serializers.MessageEven
             thinking: ThinkingEventDetails,
             response: ResponseEventDetails,
             error: ErrorEventDetails,
-            cancel: CancelEventDetails,
+            cancelled: CancelEventDetails,
         })
         .transform<PartiteAi.MessageEventData>({
             transform: (value) => value,
@@ -35,7 +35,7 @@ export declare namespace MessageEventData {
         | MessageEventData.Thinking
         | MessageEventData.Response
         | MessageEventData.Error
-        | MessageEventData.Cancel;
+        | MessageEventData.Cancelled;
 
     export interface Task extends TaskEventDetails.Raw {
         type: "task";
@@ -61,7 +61,7 @@ export declare namespace MessageEventData {
         type: "error";
     }
 
-    export interface Cancel extends CancelEventDetails.Raw {
-        type: "cancel";
+    export interface Cancelled extends CancelEventDetails.Raw {
+        type: "cancelled";
     }
 }

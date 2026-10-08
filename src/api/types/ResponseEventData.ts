@@ -12,7 +12,7 @@ export type ResponseEventData =
     | PartiteAi.ResponseEventData.Thinking
     | PartiteAi.ResponseEventData.Response
     | PartiteAi.ResponseEventData.Error
-    | PartiteAi.ResponseEventData.Cancel
+    | PartiteAi.ResponseEventData.Cancelled
     | PartiteAi.ResponseEventData.ServerError;
 
 export namespace ResponseEventData {
@@ -40,8 +40,8 @@ export namespace ResponseEventData {
         type: "error";
     }
 
-    export interface Cancel extends PartiteAi.CancelEventDetails {
-        type: "cancel";
+    export interface Cancelled extends PartiteAi.CancelEventDetails {
+        type: "cancelled";
     }
 
     export interface ServerError extends PartiteAi.ServerErrorEventDetails {

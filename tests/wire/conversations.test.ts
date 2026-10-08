@@ -752,6 +752,33 @@ describe("ConversationsClient", () => {
             .mockEndpoint()
             .post("/conversations/conversation_id/requests/request_id/cancel")
             .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.cancelRequest({
+                conversationId: "conversation_id",
+                requestId: "request_id",
+            });
+        }).rejects.toThrow(PartiteAi.ConflictError);
+    });
+
+    test("cancelRequest (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .post("/conversations/conversation_id/requests/request_id/cancel")
+            .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
@@ -995,6 +1022,33 @@ describe("ConversationsClient", () => {
     });
 
     test("getRequestEvents (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { error: "error" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id/requests/request_id/events")
+            .respondWith()
+            .statusCode(406)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getRequestEvents({
+                conversationId: "conversation_id",
+                requestId: "request_id",
+            });
+        }).rejects.toThrow(PartiteAi.NotAcceptableError);
+    });
+
+    test("getRequestEvents (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new PartiteAiClient({
             maxRetries: 0,
