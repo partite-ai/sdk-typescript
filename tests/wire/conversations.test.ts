@@ -932,7 +932,7 @@ describe("ConversationsClient", () => {
         });
 
         const rawResponseBody =
-            'event: \ndata: {"id":"id","data":{"input":{"key":"value"},"task_type":"task_type","output_schema":{"key":"value"}},"type":"task"}\n\n';
+            'event: \ndata: {"id":"id","data":{"input":{"key":"value"},"task_type":"task_type","output_schema":{"key":"value"},"presentations":[{"content":{"catalogId":"catalogId","open":{"components":[{"key":"value"}]}},"type":"a2ui"}]},"type":"task"}\n\n';
 
         server
             .mockEndpoint()
@@ -962,6 +962,21 @@ describe("ConversationsClient", () => {
                     outputSchema: {
                         key: "value",
                     },
+                    presentations: [
+                        {
+                            type: "a2ui",
+                            content: {
+                                catalogId: "catalogId",
+                                open: {
+                                    components: [
+                                        {
+                                            key: "value",
+                                        },
+                                    ],
+                                },
+                            },
+                        },
+                    ],
                 },
             },
         ]);
@@ -1222,7 +1237,14 @@ describe("ConversationsClient", () => {
 
         const rawResponseBody = {
             task_id: "task_id",
-            data: { input: { key: "value" }, task_type: "task_type", output_schema: { key: "value" } },
+            data: {
+                input: { key: "value" },
+                task_type: "task_type",
+                output_schema: { key: "value" },
+                presentations: [
+                    { type: "a2ui", content: { catalogId: "catalogId", open: { components: [{ key: "value" }] } } },
+                ],
+            },
         };
 
         server
@@ -1247,6 +1269,21 @@ describe("ConversationsClient", () => {
                 outputSchema: {
                     key: "value",
                 },
+                presentations: [
+                    {
+                        type: "a2ui",
+                        content: {
+                            catalogId: "catalogId",
+                            open: {
+                                components: [
+                                    {
+                                        key: "value",
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                ],
             },
         });
     });

@@ -3,6 +3,7 @@
 import type * as PartiteAi from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
+import { Presentation } from "./Presentation.js";
 
 export const TaskData: core.serialization.ObjectSchema<serializers.TaskData.Raw, PartiteAi.TaskData> =
     core.serialization.object({
@@ -12,6 +13,7 @@ export const TaskData: core.serialization.ObjectSchema<serializers.TaskData.Raw,
             "output_schema",
             core.serialization.record(core.serialization.string(), core.serialization.unknown()),
         ),
+        presentations: core.serialization.list(Presentation).optional(),
     });
 
 export declare namespace TaskData {
@@ -19,5 +21,6 @@ export declare namespace TaskData {
         input: Record<string, unknown>;
         task_type: string;
         output_schema: Record<string, unknown>;
+        presentations?: Presentation.Raw[] | null;
     }
 }

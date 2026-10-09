@@ -15,7 +15,7 @@ describe("NotificationChannelsClient", () => {
         });
 
         const rawResponseBody =
-            'event: \ndata: {"type":"notification","id":"id","conversation_id":"conversation_id","conversation_external_id":"conversation_external_id","request_id":"request_id","output":{"id":"id","data":{"input":{"key":"value"},"task_type":"task_type","output_schema":{"key":"value"}},"type":"task"}}\n\n';
+            'event: \ndata: {"type":"notification","id":"id","conversation_id":"conversation_id","conversation_external_id":"conversation_external_id","request_id":"request_id","output":{"id":"id","data":{"input":{"key":"value"},"task_type":"task_type","output_schema":{"key":"value"},"presentations":[{"content":{"catalogId":"catalogId","open":{"components":[{"key":"value"}]}},"type":"a2ui"}]},"type":"task"}}\n\n';
 
         server
             .mockEndpoint()
@@ -50,6 +50,21 @@ describe("NotificationChannelsClient", () => {
                         outputSchema: {
                             key: "value",
                         },
+                        presentations: [
+                            {
+                                type: "a2ui",
+                                content: {
+                                    catalogId: "catalogId",
+                                    open: {
+                                        components: [
+                                            {
+                                                key: "value",
+                                            },
+                                        ],
+                                    },
+                                },
+                            },
+                        ],
                     },
                 },
             },
