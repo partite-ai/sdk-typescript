@@ -1226,6 +1226,33 @@ describe("ConversationsClient", () => {
         }).rejects.toThrow(PartiteAi.InternalServerError);
     });
 
+    test("getRequestResponse (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id/requests/request_id/response")
+            .respondWith()
+            .statusCode(504)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getRequestResponse({
+                conversationId: "conversation_id",
+                requestId: "request_id",
+            });
+        }).rejects.toThrow(PartiteAi.GatewayTimeoutError);
+    });
+
     test("getRequestTask (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new PartiteAiClient({
@@ -1394,6 +1421,33 @@ describe("ConversationsClient", () => {
                 requestId: "request_id",
             });
         }).rejects.toThrow(PartiteAi.InternalServerError);
+    });
+
+    test("getRequestTask (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({
+            maxRetries: 0,
+            keyId: "test",
+            keySecret: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id/requests/request_id/task")
+            .respondWith()
+            .statusCode(504)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.getRequestTask({
+                conversationId: "conversation_id",
+                requestId: "request_id",
+            });
+        }).rejects.toThrow(PartiteAi.GatewayTimeoutError);
     });
 
     test("getConversationByExternalID (1)", async () => {

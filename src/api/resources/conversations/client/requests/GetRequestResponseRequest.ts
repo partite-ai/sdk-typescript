@@ -12,4 +12,6 @@ export interface GetRequestResponseRequest {
     conversationId: string;
     /** The ID of an existing request */
     requestId: string;
+    /** How long to wait, in milliseconds, before answering 504. Defaults to 30000. A longer wait is shortened to 50000, so a proxy in front never sees a silent connection for a minute. */
+    waitMs?: number;
 }

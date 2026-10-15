@@ -1325,7 +1325,7 @@ export class ConversationsClient {
     }
 
     /**
-     * Gets the final response of a request. This will block until the request is complete.
+     * Gets the final response of a request, waiting until the request is complete. If the request is still running when the wait ends, it answers 504; poll again.
      *
      * @param {PartiteAi.GetRequestResponseRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -1334,6 +1334,7 @@ export class ConversationsClient {
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.ConflictError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link PartiteAi.GatewayTimeoutError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
      *
@@ -1354,7 +1355,10 @@ export class ConversationsClient {
         request: PartiteAi.GetRequestResponseRequest,
         requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const { conversationId, requestId } = request;
+        const { conversationId, requestId, waitMs } = request;
+        const _queryParams: Record<string, unknown> = {
+            wait_ms: waitMs,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -1370,7 +1374,11 @@ export class ConversationsClient {
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -1436,6 +1444,8 @@ export class ConversationsClient {
                         }),
                         _response.rawResponse,
                     );
+                case 504:
+                    throw new PartiteAi.GatewayTimeoutError(_response.error.body, _response.rawResponse);
                 default:
                     throw new errors.PartiteAiError({
                         statusCode: _response.error.statusCode,
@@ -1454,7 +1464,7 @@ export class ConversationsClient {
     }
 
     /**
-     * If the request is currently waiting for a task to be completed, this endpoint will return the details of the task. It will block until a task is available or the request completes.
+     * If the request is currently waiting for a task to be completed, this endpoint will return the details of the task. Otherwise it waits until a task is available or the request completes. If neither happens before the wait ends, it answers 504; poll again.
      *
      * @param {PartiteAi.GetRequestTaskRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -1463,6 +1473,7 @@ export class ConversationsClient {
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.ConflictError}
      * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link PartiteAi.GatewayTimeoutError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
      *
@@ -1483,7 +1494,10 @@ export class ConversationsClient {
         request: PartiteAi.GetRequestTaskRequest,
         requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.GetTaskResponse>> {
-        const { conversationId, requestId } = request;
+        const { conversationId, requestId, waitMs } = request;
+        const _queryParams: Record<string, unknown> = {
+            wait_ms: waitMs,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -1499,7 +1513,11 @@ export class ConversationsClient {
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -1565,6 +1583,8 @@ export class ConversationsClient {
                         }),
                         _response.rawResponse,
                     );
+                case 504:
+                    throw new PartiteAi.GatewayTimeoutError(_response.error.body, _response.rawResponse);
                 default:
                     throw new errors.PartiteAiError({
                         statusCode: _response.error.statusCode,
