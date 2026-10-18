@@ -1,26 +1,30 @@
 // Starts a conversation with a Partite AI mesh, streams the response events, then sends a
 // follow-up request in the same conversation and streams its events too.
 //
-// Usage: conversation-cli <mesh-id> <intent> <input-json> [<follow-up-input-json>] [--attach <path>]...
+// Usage: conversation-cli <mesh-id>@<version> <intent> <input-json> [<follow-up-input-json>] [--attach <path>]...
+//
+// <version> picks the mesh version: a number is a version number, `draft` is the mesh's draft,
+// and anything else is a version label, for example my-mesh@3, my-mesh@draft or my-mesh@prod.
 //
 // Files given with --attach are uploaded with the initial request. The input message refers to
 // an attachment by its file name as `attachment://<filename>`, for example:
-//   conversation-cli my-mesh ask '{"question":"summarize attachment://report.pdf"}' \
+//   conversation-cli my-mesh@prod ask '{"question":"summarize attachment://report.pdf"}' \
 //       '{"question":"what are the next steps?"}' --attach ./report.pdf
 // attachment:// references only resolve against files sent in the same request, so when --attach
 // is used the follow-up input is required instead of defaulting to the initial input.
 //
-// Credentials are read from PARTITE_API_KEY_ID and PARTITE_API_KEY_SECRET.
+// The API key is read from PARTITE_API_KEY.
 // Set PARTITE_BASE_URL to talk to a server other than https://api.partite.ai.
 
 import { constants, openAsBlob } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { basename, extname } from "node:path";
 import { parseArgs } from "node:util";
-import { PartiteAiClient, PartiteAiError, type Uploadable } from "@partite-ai/sdk";
+import { type PartiteAi, PartiteAiClient, PartiteAiError, type Uploadable } from "@partite-ai/sdk";
 
 const USAGE = [
-    "usage: conversation-cli <mesh-id> <intent> <input-json> [<follow-up-input-json>] [--attach <path>]...",
+    "usage: conversation-cli <mesh-id>@<version> <intent> <input-json> [<follow-up-input-json>] [--attach <path>]...",
+    "  <version> is a version number, `draft`, or a version label",
     "  <follow-up-input-json> defaults to <input-json>, but is required when --attach is given",
 ].join("\n");
 
@@ -92,16 +96,40 @@ function parseJsonObject(text: string): Record<string, unknown> | undefined {
 }
 
 /**
+ * Parses `<mesh-id>@<version>` into the mesh to start the conversation on, or returns undefined.
+ * The API takes exactly one of a version number, a version label and the draft, so a mesh ID on
+ * its own is rejected rather than defaulting to the draft.
+ */
+function parseMesh(text: string): PartiteAi.ConversationMesh | undefined {
+    const at = text.lastIndexOf("@");
+    const id = text.slice(0, at);
+    const version = text.slice(at + 1);
+    if (at < 0 || id === "" || version === "") {
+        return undefined;
+    }
+    if (/^[0-9]+$/.test(version)) {
+        return { id, version: Number(version) };
+    }
+    if (version === "draft") {
+        return { id, draft: true };
+    }
+    return { id, versionLabel: version };
+}
+
+/**
  * Prints each event of a request as it arrives and stops at the first terminal event.
  * Returns true if the request finished with a response, false if it failed.
  */
 async function streamEvents(client: PartiteAiClient, conversationId: string, requestId: string): Promise<boolean> {
-    const events = await client.conversations.getRequestEvents({ conversationId, requestId });
+    const events = await client.conversations.streamRequestEvents({ conversationId, requestId });
 
     // Returning from inside the for-await loop closes the stream, so we never wait for the
     // server to end the connection.
     for await (const event of events) {
         switch (event.type) {
+            case "started":
+                // The first event of every stream; it names the conversation and the request.
+                break;
             case "thinking":
                 console.log(`[thinking] ${event.data}`);
                 break;
@@ -167,7 +195,13 @@ async function main(args: string[]): Promise<number> {
         console.error(USAGE);
         return 2;
     }
-    const [meshId, intentName, inputText, followUpText = inputText] = positionals;
+    const [meshText, intent, inputText, followUpText = inputText] = positionals;
+    const mesh = parseMesh(meshText);
+    if (mesh === undefined) {
+        console.error(`invalid mesh: ${meshText} (expected <mesh-id>@<version>, e.g. my-mesh@3, my-mesh@draft or my-mesh@prod)`);
+        console.error(USAGE);
+        return 2;
+    }
     const input = parseJsonObject(inputText);
     const followUpInput = parseJsonObject(followUpText);
     if (input === undefined || followUpInput === undefined) {
@@ -188,44 +222,47 @@ async function main(args: string[]): Promise<number> {
         attachments.push(attachment);
     }
 
-    // 2. Create a client. The key ID and secret are read from PARTITE_API_KEY_ID and
-    // PARTITE_API_KEY_SECRET automatically; you can also pass them as `keyId` / `keySecret`.
+    // 2. Create a client. The API key is read from PARTITE_API_KEY automatically; you can also
+    // pass it as `apiKey`.
     const client = new PartiteAiClient({ baseUrl: process.env.PARTITE_BASE_URL });
 
     try {
-        // 3. Create a conversation, starting it with an initial request. Each attachment is sent
-        // as one part of the multipart `attachments` field; the input message can refer to it
-        // as `attachment://<filename>`.
+        // 3. Create a conversation on the mesh version, starting it with an initial request. Each
+        // attachment is sent as one part of the multipart `attachments` field; the input can
+        // refer to it as `attachment://<filename>`.
         for (const attachment of attachments) {
             console.log(`attachment: ${attachment.filename} (${attachment.size} bytes)`);
         }
-        const created = await client.conversations.createConversationWithInitialRequest({
-            meshId,
-            intentName,
-            inputMessage: input,
+        const created = await client.conversations.createConversation({
+            params: { mesh, intent, input },
             attachments: await Promise.all(attachments.map(toUploadable)),
         });
-        console.log(`conversation: ${created.conversationId}`);
-        console.log(`request: ${created.requestId}`);
+        console.log(`conversation: ${created.id}`);
+        // A conversation created with an input always has the request that input started.
+        if (created.request === undefined) {
+            console.error("the conversation was created without a request");
+            return 1;
+        }
+        console.log(`request: ${created.request.id}`);
 
         // 4. Stream the events of the initial request.
         // 5. Don't send the follow-up if the first request failed.
-        if (!(await streamEvents(client, created.conversationId, created.requestId))) {
+        if (!(await streamEvents(client, created.id, created.request.id))) {
             return 1;
         }
 
-        // 6. Add a follow-up request to the same conversation.
-        const followUp = await client.conversations.createConversationRequest({
-            conversationId: created.conversationId,
-            intentName,
-            inputMessage: followUpInput,
+        // 6. Send a follow-up message to the same conversation, which starts another request.
+        const followUp = await client.conversations.createRequest({
+            conversationId: created.id,
+            params: { intent, input: followUpInput },
         });
-        console.log(`request: ${followUp.requestId}`);
+        console.log(`request: ${followUp.id}`);
 
         // 7. Stream the events of the follow-up request.
-        return (await streamEvents(client, created.conversationId, followUp.requestId)) ? 0 : 1;
+        return (await streamEvents(client, created.id, followUp.id)) ? 0 : 1;
     } catch (err) {
-        // API errors (e.g. PartiteAi.BadRequestError) carry the HTTP status and response body.
+        // API errors (e.g. PartiteAi.BadRequestError) carry the HTTP status and response body,
+        // an RFC 9457 problem document.
         if (err instanceof PartiteAiError) {
             console.error(`API error (status ${err.statusCode ?? "n/a"}): ${JSON.stringify(err.body ?? err.message)}`);
         } else {

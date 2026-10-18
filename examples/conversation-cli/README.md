@@ -2,13 +2,18 @@
 
 An example command-line program that uses `@partite-ai/sdk` to:
 
-1. start a conversation with a mesh by sending an initial request to an intent,
+1. start a conversation on a version of a mesh by sending an initial message to an intent,
 2. stream that request's events (thinking, messages, and the final response) as they arrive,
-3. send a follow-up request in the same conversation and stream its events too.
+3. send a follow-up message in the same conversation and stream its request's events too.
 
 ```
-conversation-cli <mesh-id> <intent> <input-json> [<follow-up-input-json>] [--attach <path>]...
+conversation-cli <mesh-id>@<version> <intent> <input-json> [<follow-up-input-json>] [--attach <path>]...
 ```
+
+`<version>` picks the mesh version to run on: a number is a version number (`my-mesh@3`),
+`draft` is the mesh's draft (`my-mesh@draft`), and anything else is a version label
+(`my-mesh@prod`). A mesh ID without a version is rejected, as the API never picks the draft by
+default.
 
 `<input-json>` and `<follow-up-input-json>` must be JSON objects matching the intent's input
 schema. The follow-up defaults to `<input-json>`, except when `--attach` is used (see below).
@@ -25,7 +30,7 @@ the file extension (`application/octet-stream` if the extension isn't recognized
 The input message refers to an attachment by its filename as `attachment://<filename>`:
 
 ```sh
-node dist/index.js <mesh-id> ask '{"question":"summarize attachment://report.pdf"}' \
+node dist/index.js <mesh-id>@<version> ask '{"question":"summarize attachment://report.pdf"}' \
     '{"question":"what are the next steps?"}' --attach ./report.pdf
 ```
 
@@ -53,12 +58,11 @@ npm run build
 Then run it with your API key:
 
 ```sh
-export PARTITE_API_KEY_ID=...
-export PARTITE_API_KEY_SECRET=...
+export PARTITE_API_KEY=...
 # optional: point at a different server (defaults to https://api.partite.ai)
 # export PARTITE_BASE_URL=...
 
-node dist/index.js <mesh-id> ask '{"question":"hello"}' '{"question":"and again"}'
+node dist/index.js <mesh-id>@<version> ask '{"question":"hello"}' '{"question":"and again"}'
 ```
 
 If you copy `index.ts` into your own project, install the published `@partite-ai/sdk` package
