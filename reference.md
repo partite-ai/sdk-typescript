@@ -1,6 +1,6 @@
 # Reference
 ## Conversations
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">createEmptyConversation</a>({ ...params }) -> PartiteAi.CreateConversationResponse</code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">createConversation</a>({ ...params }) -> PartiteAi.CreatedConversation</code></summary>
 <dl>
 <dd>
 
@@ -12,7 +12,7 @@
 <dl>
 <dd>
 
-Creates a new conversation, without specifying an initial request or assets. If neither the version_ordinal nor version_label query parameters are provided, the draft version of the mesh will be used.
+Starts a conversation on a mesh version or a route. With `input`, it also sends the first message, and answers like sending a message does: `wait` and a streaming `Accept` apply to that first request. An external ID already in use is a 409.
 </dd>
 </dl>
 </dd>
@@ -27,8 +27,8 @@ Creates a new conversation, without specifying an initial request or assets. If 
 <dd>
 
 ```typescript
-await client.conversations.createEmptyConversation({
-    meshId: "mesh_id"
+await client.conversations.createConversation({
+    params: {}
 });
 
 ```
@@ -45,141 +45,7 @@ await client.conversations.createEmptyConversation({
 <dl>
 <dd>
 
-**request:** `PartiteAi.CreateEmptyConversationRequest` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ConversationsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getIntentsForNewConversation</a>({ ...params }) -> PartiteAi.ListIntentsResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieves the list of intents defined on a particular mesh version for which a new conversation can be started.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.conversations.getIntentsForNewConversation({
-    meshId: "mesh_id"
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**request:** `PartiteAi.GetIntentsForNewConversationRequest` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ConversationsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">createConversationWithInitialRequest</a>({ ...params }) -> PartiteAi.CreateRequestResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Creates a new conversation, specifying an initial request and attachments to start the conversation. If neither the version_ordinal nor version_label query parameters are provided, the draft version of the mesh will be used.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.conversations.createConversationWithInitialRequest({
-    intentName: "intent_name",
-    meshId: "mesh_id",
-    inputMessage: {
-        "key": "value"
-    }
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**request:** `PartiteAi.CreateConversationWithInitialRequestRequest` 
+**request:** `PartiteAi.CreateConversationRequest` 
     
 </dd>
 </dl>
@@ -203,20 +69,6 @@ await client.conversations.createConversationWithInitialRequest({
 <dl>
 <dd>
 
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Returns the conversation.
-</dd>
-</dl>
-</dd>
-</dl>
-
 #### 🔌 Usage
 
 <dl>
@@ -227,7 +79,7 @@ Returns the conversation.
 
 ```typescript
 await client.conversations.getConversation({
-    conversationId: "conversation_id"
+    conversationId: "extid=thread-42"
 });
 
 ```
@@ -264,7 +116,7 @@ await client.conversations.getConversation({
 </dl>
 </details>
 
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getIntentsForConversation</a>({ ...params }) -> PartiteAi.ListIntentsResponse</code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">listIntents</a>({ ...params }) -> PartiteAi.ListIntentsResponse</code></summary>
 <dl>
 <dd>
 
@@ -276,7 +128,7 @@ await client.conversations.getConversation({
 <dl>
 <dd>
 
-Retrieves the list of intents associated with a particular conversation.
+The intents of the mesh version the conversation runs on, with the schema of the input each takes and of the responses each gives. An intent the caller's boundaries don't allow is left out.
 </dd>
 </dl>
 </dd>
@@ -291,8 +143,8 @@ Retrieves the list of intents associated with a particular conversation.
 <dd>
 
 ```typescript
-await client.conversations.getIntentsForConversation({
-    conversationId: "conversation_id"
+await client.conversations.listIntents({
+    conversationId: "extid=thread-42"
 });
 
 ```
@@ -309,7 +161,7 @@ await client.conversations.getIntentsForConversation({
 <dl>
 <dd>
 
-**request:** `PartiteAi.GetIntentsForConversationRequest` 
+**request:** `PartiteAi.ListIntentsRequest` 
     
 </dd>
 </dl>
@@ -329,7 +181,7 @@ await client.conversations.getIntentsForConversation({
 </dl>
 </details>
 
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">createConversationRequest</a>({ ...params }) -> PartiteAi.CreateRequestResponse</code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">listRequests</a>({ ...params }) -> PartiteAi.ListRequestsResponse</code></summary>
 <dl>
 <dd>
 
@@ -341,7 +193,7 @@ await client.conversations.getIntentsForConversation({
 <dl>
 <dd>
 
-Adds a request specified in JSON to an existing conversation.
+Every request of the conversation, oldest first.
 </dd>
 </dl>
 </dd>
@@ -356,11 +208,77 @@ Adds a request specified in JSON to an existing conversation.
 <dd>
 
 ```typescript
-await client.conversations.createConversationRequest({
-    conversationId: "conversation_id",
-    intentName: "intent_name",
-    inputMessage: {
-        "key": "value"
+await client.conversations.listRequests({
+    conversationId: "extid=thread-42"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `PartiteAi.ListRequestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">createRequest</a>({ ...params }) -> PartiteAi.Request</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sends a message to the conversation, which starts a request.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversations.createRequest({
+    conversationId: "extid=thread-42",
+    params: {
+        input: {
+            "key": "value"
+        }
     }
 });
 
@@ -378,7 +296,7 @@ await client.conversations.createConversationRequest({
 <dl>
 <dd>
 
-**request:** `PartiteAi.CreateConversationRequestRequest` 
+**request:** `PartiteAi.CreateRequestRequest` 
     
 </dd>
 </dl>
@@ -398,7 +316,7 @@ await client.conversations.createConversationRequest({
 </dl>
 </details>
 
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getConversationRequests</a>({ ...params }) -> PartiteAi.GetConversationRequestsResponse</code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getRequest</a>({ ...params }) -> PartiteAi.Request</code></summary>
 <dl>
 <dd>
 
@@ -410,7 +328,7 @@ await client.conversations.createConversationRequest({
 <dl>
 <dd>
 
-Retrieves a list of requests that have been made within a particular conversation.
+The request's state. With `?wait=N`, the answer waits until the request leaves `running`, for up to N seconds; a request still running then is reported as `running`.
 </dd>
 </dl>
 </dd>
@@ -425,8 +343,9 @@ Retrieves a list of requests that have been made within a particular conversatio
 <dd>
 
 ```typescript
-await client.conversations.getConversationRequests({
-    conversationId: "conversation_id"
+await client.conversations.getRequest({
+    conversationId: "extid=thread-42",
+    requestId: "request_id"
 });
 
 ```
@@ -443,7 +362,7 @@ await client.conversations.getConversationRequests({
 <dl>
 <dd>
 
-**request:** `PartiteAi.GetConversationRequestsRequest` 
+**request:** `PartiteAi.GetRequestRequest` 
     
 </dd>
 </dl>
@@ -463,7 +382,7 @@ await client.conversations.getConversationRequests({
 </dl>
 </details>
 
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">cancelRequest</a>({ ...params }) -> void</code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">streamRequestEvents</a>({ ...params }) -> core.Stream&lt;PartiteAi.RequestStreamEvent&gt;</code></summary>
 <dl>
 <dd>
 
@@ -475,7 +394,76 @@ await client.conversations.getConversationRequests({
 <dl>
 <dd>
 
-Cancels execution of a previously submitted request. Processing will be stopped at the next checkpoint, and the request will have a cancellation event added to its output.
+The request's events: a `started` event, then every stored event from the first, or from after `Last-Event-ID`, live until the request ends. A stream does not end while the request waits on a task. In SSE, each event's `event:` line is its `type` (`request_error` for an `error`) and its `data:` is the event; in JSON Lines, each line is the event. The `started` event has no ID, so it never changes where a resumed stream starts.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+const response = await client.conversations.streamRequestEvents({
+    conversationId: "extid=thread-42",
+    requestId: "request_id"
+});
+for await (const item of response) {
+    console.log(item);
+}
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `PartiteAi.StreamRequestEventsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">cancelRequest</a>({ ...params }) -> PartiteAi.Request</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancels the request at once: it is `cancelled` in the answer. Work already in flight is dropped at the mesh's next checkpoint, though a tool call already sent may still have its effect. Cancelling a request that has ended answers with its final state.
 </dd>
 </dl>
 </dd>
@@ -491,7 +479,7 @@ Cancels execution of a previously submitted request. Processing will be stopped 
 
 ```typescript
 await client.conversations.cancelRequest({
-    conversationId: "conversation_id",
+    conversationId: "extid=thread-42",
     requestId: "request_id"
 });
 
@@ -529,7 +517,7 @@ await client.conversations.cancelRequest({
 </dl>
 </details>
 
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">completeTask</a>({ ...params }) -> void</code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">completeTask</a>({ ...params }) -> PartiteAi.Request</code></summary>
 <dl>
 <dd>
 
@@ -541,7 +529,7 @@ await client.conversations.cancelRequest({
 <dl>
 <dd>
 
-Used to submit the results of a task event that previously appeared as an output on the request.
+Answers an open task of the request. The body is the task's response and must match the task's `response_schema`; a response that does not is a 400 and leaves the task open. A `tool_call_approval` is answered with `{"approved": true}` to let the call go ahead, or with `approved` false to decline it, optionally with a `comment` for the agent.
 </dd>
 </dl>
 </dd>
@@ -557,7 +545,7 @@ Used to submit the results of a task event that previously appeared as an output
 
 ```typescript
 await client.conversations.completeTask({
-    conversationId: "conversation_id",
+    conversationId: "extid=thread-42",
     requestId: "request_id",
     taskId: "task_id",
     body: {
@@ -599,7 +587,7 @@ await client.conversations.completeTask({
 </dl>
 </details>
 
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getRequestEvents</a>({ ...params }) -> core.Stream&lt;PartiteAi.ResponseEventData&gt;</code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">cancelTask</a>({ ...params }) -> PartiteAi.Request</code></summary>
 <dl>
 <dd>
 
@@ -611,7 +599,7 @@ await client.conversations.completeTask({
 <dl>
 <dd>
 
-Gets the results of a request, as a stream of events. This allows for real-time updates and progress tracking. The Accept header selects the format: `text/event-stream` streams as SSE, and `application/x-ndjson` or `application/jsonl` streams as JSON lines. With no Accept header, or `* /*`, the format is `text/event-stream`. An Accept header that allows none of these returns 406.
+Declines an open task, and the request goes on. For a `client_task`, the tool call that started it returns an error to the agent. For a `tool_call_approval`, the call is declined, as if it was answered with `approved` false.
 </dd>
 </dl>
 </dd>
@@ -626,13 +614,11 @@ Gets the results of a request, as a stream of events. This allows for real-time 
 <dd>
 
 ```typescript
-const response = await client.conversations.getRequestEvents({
-    conversationId: "conversation_id",
-    requestId: "request_id"
+await client.conversations.cancelTask({
+    conversationId: "extid=thread-42",
+    requestId: "request_id",
+    taskId: "task_id"
 });
-for await (const item of response) {
-    console.log(item);
-}
 
 ```
 </dd>
@@ -648,7 +634,7 @@ for await (const item of response) {
 <dl>
 <dd>
 
-**request:** `PartiteAi.GetRequestEventsRequest` 
+**request:** `PartiteAi.CancelTaskRequest` 
     
 </dd>
 </dl>
@@ -668,7 +654,7 @@ for await (const item of response) {
 </dl>
 </details>
 
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getRequestResponse</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">listResources</a>({ ...params }) -> PartiteAi.ResourceList</code></summary>
 <dl>
 <dd>
 
@@ -680,7 +666,7 @@ for await (const item of response) {
 <dl>
 <dd>
 
-Gets the final response of a request, waiting until the request is complete. If the request is still running when the wait ends, it answers 504; poll again.
+Everything the conversation holds, in the order it entered, including what MCP servers and other activity added.
 </dd>
 </dl>
 </dd>
@@ -695,9 +681,8 @@ Gets the final response of a request, waiting until the request is complete. If 
 <dd>
 
 ```typescript
-await client.conversations.getRequestResponse({
-    conversationId: "conversation_id",
-    requestId: "request_id"
+await client.conversations.listResources({
+    conversationId: "extid=thread-42"
 });
 
 ```
@@ -714,7 +699,7 @@ await client.conversations.getRequestResponse({
 <dl>
 <dd>
 
-**request:** `PartiteAi.GetRequestResponseRequest` 
+**request:** `PartiteAi.ListResourcesRequest` 
     
 </dd>
 </dl>
@@ -734,7 +719,7 @@ await client.conversations.getRequestResponse({
 </dl>
 </details>
 
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getRequestTask</a>({ ...params }) -> PartiteAi.GetTaskResponse</code></summary>
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">addResources</a>({ ...params }) -> PartiteAi.ResourceList</code></summary>
 <dl>
 <dd>
 
@@ -746,7 +731,7 @@ await client.conversations.getRequestResponse({
 <dl>
 <dd>
 
-If the request is currently waiting for a task to be completed, this endpoint will return the details of the task. Otherwise it waits until a task is available or the request completes. If neither happens before the wait ends, it answers 504; poll again.
+Each file part becomes a resource of the conversation, which later inputs can refer to by its `reference`.
 </dd>
 </dl>
 </dd>
@@ -761,9 +746,8 @@ If the request is currently waiting for a task to be completed, this endpoint wi
 <dd>
 
 ```typescript
-await client.conversations.getRequestTask({
-    conversationId: "conversation_id",
-    requestId: "request_id"
+await client.conversations.addResources({
+    conversationId: "extid=thread-42"
 });
 
 ```
@@ -780,138 +764,7 @@ await client.conversations.getRequestTask({
 <dl>
 <dd>
 
-**request:** `PartiteAi.GetRequestTaskRequest` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ConversationsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">attachAssetsToConversation</a>({ ...params }) -> PartiteAi.AttachAssetsToConversationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Adds assets to an existing conversation.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.conversations.attachAssetsToConversation({
-    attachments: [fs.createReadStream("/path/to/your/file")],
-    conversationId: "conversation_id"
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**request:** `PartiteAi.AttachAssetsToConversationRequest` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ConversationsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getConversationByExternalId</a>({ ...params }) -> PartiteAi.Conversation</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Returns the conversation that was created with the given `external_id`.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.conversations.getConversationByExternalId({
-    externalId: "external_id"
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**request:** `PartiteAi.GetConversationByExternalIdRequest` 
+**request:** `PartiteAi.AddResourcesRequest` 
     
 </dd>
 </dl>
@@ -944,7 +797,7 @@ await client.conversations.getConversationByExternalId({
 <dl>
 <dd>
 
-Reads the event queue of a notification channel. Every request output of every conversation created with this channel appears here, across conversations, in a single resumable sequence. The Accept header selects the mode: `text/event-stream` streams as SSE, `application/x-ndjson` or `application/jsonl` streams as JSON lines, and `application/json` returns one page and closes. With no Accept header, or `* /*`, the mode is `text/event-stream`. An Accept header that allows none of these returns 406. A channel that has not been created returns 404. A created channel with no events reads as empty; streams wait for the first event.
+Reads the event queue of a notification channel. Every request output of every conversation created with this channel appears here, across conversations, in a single resumable sequence. The Accept header selects the mode: `text/event-stream` streams as SSE, `application/jsonl` streams as JSON lines, and `application/json` returns one page and closes. With no Accept header, or `* /*`, the mode is `text/event-stream`. An Accept header that allows none of these returns 406. A channel that has not been created returns 404. A created channel with no events reads as empty; streams wait for the first event.
 </dd>
 </dl>
 </dd>

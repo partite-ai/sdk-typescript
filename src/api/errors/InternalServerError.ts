@@ -5,9 +5,9 @@ import * as errors from "../../errors/index.js";
 import type * as PartiteAi from "../index.js";
 
 export class InternalServerError extends errors.PartiteAiError {
-    public declare readonly body: PartiteAi.GenericErrorResponse;
+    public declare readonly body: PartiteAi.Problem;
 
-    constructor(body: PartiteAi.GenericErrorResponse, rawResponse?: core.RawResponse) {
+    constructor(body: PartiteAi.Problem, rawResponse?: core.RawResponse) {
         super({
             message: "InternalServerError",
             statusCode: 500,

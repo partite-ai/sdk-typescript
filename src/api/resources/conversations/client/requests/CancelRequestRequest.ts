@@ -3,13 +3,13 @@
 /**
  * @example
  *     {
- *         conversationId: "conversation_id",
+ *         conversationId: "extid=thread-42",
  *         requestId: "request_id"
  *     }
  */
 export interface CancelRequestRequest {
-    /** The ID of an existing conversation */
+    /** A conversation ID, or `extid=` followed by the percent-encoded external ID. */
     conversationId: string;
-    /** The ID of an existing request */
+    /** The ID of a request of the conversation. */
     requestId: string;
 }

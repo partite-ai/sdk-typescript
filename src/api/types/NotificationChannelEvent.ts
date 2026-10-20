@@ -3,7 +3,7 @@
 import type * as PartiteAi from "../index.js";
 
 /**
- * One event delivered on a notification channel: the request output, exactly as the per-request events endpoint delivers it, wrapped in the event id and routing ids.
+ * One event delivered on a notification channel: a request's event, exactly as the request's events endpoint delivers it, wrapped in the channel's event id and the conversation and request ids.
  */
 export interface NotificationChannelEvent {
     type: PartiteAi.NotificationChannelEventType;
@@ -15,5 +15,6 @@ export interface NotificationChannelEvent {
     conversationExternalId?: string;
     /** The request that produced the event. */
     requestId: string;
-    output: PartiteAi.MessageEventData;
+    /** The request's event. Its `id` can be sent as `Last-Event-ID` to the request's events endpoint. */
+    event: PartiteAi.RequestEvent;
 }

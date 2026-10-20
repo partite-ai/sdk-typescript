@@ -5,9 +5,9 @@ import * as errors from "../../errors/index.js";
 import type * as PartiteAi from "../index.js";
 
 export class BadRequestError extends errors.PartiteAiError {
-    public declare readonly body: PartiteAi.BadRequestErrorResponse;
+    public declare readonly body: PartiteAi.Problem;
 
-    constructor(body: PartiteAi.BadRequestErrorResponse, rawResponse?: core.RawResponse) {
+    constructor(body: PartiteAi.Problem, rawResponse?: core.RawResponse) {
         super({
             message: "BadRequestError",
             statusCode: 400,

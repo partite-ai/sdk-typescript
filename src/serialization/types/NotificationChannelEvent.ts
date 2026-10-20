@@ -3,8 +3,8 @@
 import type * as PartiteAi from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
-import { MessageEventData } from "./MessageEventData.js";
 import { NotificationChannelEventType } from "./NotificationChannelEventType.js";
+import { RequestEvent } from "./RequestEvent.js";
 
 export const NotificationChannelEvent: core.serialization.ObjectSchema<
     serializers.NotificationChannelEvent.Raw,
@@ -18,7 +18,7 @@ export const NotificationChannelEvent: core.serialization.ObjectSchema<
         core.serialization.string().optional(),
     ),
     requestId: core.serialization.property("request_id", core.serialization.string()),
-    output: MessageEventData,
+    event: RequestEvent,
 });
 
 export declare namespace NotificationChannelEvent {
@@ -28,6 +28,6 @@ export declare namespace NotificationChannelEvent {
         conversation_id: string;
         conversation_external_id?: string | null;
         request_id: string;
-        output: MessageEventData.Raw;
+        event: RequestEvent.Raw;
     }
 }

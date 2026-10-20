@@ -4,7 +4,7 @@ import type * as PartiteAi from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { NotificationChannelEvent } from "./NotificationChannelEvent.js";
-import { ServerErrorEventDetails } from "./ServerErrorEventDetails.js";
+import { ServerErrorEvent } from "./ServerErrorEvent.js";
 
 export const NotificationChannelStreamData: core.serialization.Schema<
     serializers.NotificationChannelStreamData.Raw,
@@ -12,7 +12,7 @@ export const NotificationChannelStreamData: core.serialization.Schema<
 > = core.serialization
     .union("type", {
         notification: NotificationChannelEvent,
-        server_error: ServerErrorEventDetails,
+        server_error: ServerErrorEvent,
     })
     .transform<PartiteAi.NotificationChannelStreamData>({
         transform: (value) => value,
@@ -26,7 +26,7 @@ export declare namespace NotificationChannelStreamData {
         type: "notification";
     }
 
-    export interface ServerError extends ServerErrorEventDetails.Raw {
+    export interface ServerError extends ServerErrorEvent.Raw {
         type: "server_error";
     }
 }

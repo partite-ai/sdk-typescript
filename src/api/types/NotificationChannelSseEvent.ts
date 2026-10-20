@@ -2,13 +2,16 @@
 
 import type * as PartiteAi from "../index.js";
 
+/**
+ * One server-sent event of a notification channel stream. `data` is the event as JSON.
+ */
 export type NotificationChannelSseEvent =
-    | PartiteAi.NotificationChannelSseEvent.Error
+    | PartiteAi.NotificationChannelSseEvent.ServerError
     | PartiteAi.NotificationChannelSseEvent.Message;
 
 export namespace NotificationChannelSseEvent {
-    export interface Error extends PartiteAi.ErrorEvent {
-        event: "error";
+    export interface ServerError extends PartiteAi.NotificationChannelServerErrorEvent {
+        event: "server_error";
     }
 
     export interface Message extends PartiteAi.NotificationChannelMessageEvent {

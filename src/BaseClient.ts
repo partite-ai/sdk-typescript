@@ -1,6 +1,6 @@
 //  This file was auto-generated from our API Definition.
 
-import { BasicAuthProvider } from "./auth/BasicAuthProvider.js";
+import { BearerAuthProvider } from "./auth/BearerAuthProvider.js";
 import { mergeHeaders } from "./core/headers.js";
 import * as core from "./core/index.js";
 import type * as environments from "./environments.js";
@@ -9,7 +9,7 @@ export type AuthOption =
     | false
     | core.AuthProvider["getAuthRequest"]
     | core.AuthProvider
-    | BasicAuthProvider.AuthOptions;
+    | BearerAuthProvider.AuthOptions;
 
 export type BaseClientOptions = {
     environment?: core.Supplier<environments.PartiteAiEnvironment | string>;
@@ -29,7 +29,7 @@ export type BaseClientOptions = {
     stream?: { reconnectionEnabled?: boolean; maxReconnectionAttempts?: number };
     /** Override auth. Pass false to disable, a function returning auth headers, an AuthProvider, or auth options. */
     auth?: AuthOption;
-} & BasicAuthProvider.AuthOptions;
+} & BearerAuthProvider.AuthOptions;
 
 export interface BaseRequestOptions {
     /** The maximum time to wait for a response in seconds. */
@@ -65,8 +65,8 @@ export function normalizeClientOptions<T extends BaseClientOptions = BaseClientO
         {
             "X-Fern-Language": "JavaScript",
             "X-Fern-SDK-Name": "@partite-ai/sdk",
-            "X-Fern-SDK-Version": "1.0.0-beta5",
-            "User-Agent": core.getUserAgent("@partite-ai/sdk", "1.0.0-beta5"),
+            "X-Fern-SDK-Version": "1.0.0-beta6",
+            "User-Agent": core.getUserAgent("@partite-ai/sdk", "1.0.0-beta6"),
         },
         options?.headers,
     );
@@ -100,7 +100,7 @@ export function normalizeClientOptionsWithAuth<T extends BaseClientOptions = Bas
     }
 
     const normalizedWithNoOpAuthProvider = withNoOpAuthProvider(normalized);
-    normalized.authProvider ??= new BasicAuthProvider(normalizedWithNoOpAuthProvider);
+    normalized.authProvider ??= new BearerAuthProvider(normalizedWithNoOpAuthProvider);
     return normalized;
 }
 

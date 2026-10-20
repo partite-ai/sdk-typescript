@@ -27,7 +27,7 @@ export class NotificationChannelsClient {
     }
 
     /**
-     * Reads the event queue of a notification channel. Every request output of every conversation created with this channel appears here, across conversations, in a single resumable sequence. The Accept header selects the mode: `text/event-stream` streams as SSE, `application/x-ndjson` or `application/jsonl` streams as JSON lines, and `application/json` returns one page and closes. With no Accept header, or `* /*`, the mode is `text/event-stream`. An Accept header that allows none of these returns 406. A channel that has not been created returns 404. A created channel with no events reads as empty; streams wait for the first event.
+     * Reads the event queue of a notification channel. Every request output of every conversation created with this channel appears here, across conversations, in a single resumable sequence. The Accept header selects the mode: `text/event-stream` streams as SSE, `application/jsonl` streams as JSON lines, and `application/json` returns one page and closes. With no Accept header, or `* /*`, the mode is `text/event-stream`. An Accept header that allows none of these returns 406. A channel that has not been created returns 404. A created channel with no events reads as empty; streams wait for the first event.
      */
     public getNotificationChannelEvents(
         request: PartiteAi.GetNotificationChannelEventsRequest,
@@ -91,7 +91,7 @@ export class NotificationChannelsClient {
             switch (_response.error.statusCode) {
                 case 400:
                     throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -102,7 +102,7 @@ export class NotificationChannelsClient {
                     );
                 case 404:
                     throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -113,7 +113,7 @@ export class NotificationChannelsClient {
                     );
                 case 406:
                     throw new PartiteAi.NotAcceptableError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -124,7 +124,7 @@ export class NotificationChannelsClient {
                     );
                 case 500:
                     throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -215,7 +215,7 @@ export class NotificationChannelsClient {
             switch (_response.error.statusCode) {
                 case 400:
                     throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -226,7 +226,7 @@ export class NotificationChannelsClient {
                     );
                 case 500:
                     throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,

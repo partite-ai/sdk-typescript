@@ -10,6 +10,8 @@ import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
 import * as serializers from "../../../../serialization/index.js";
+import { CreateConversationParams } from "../../../../serialization/types/CreateConversationParams.js";
+import { CreateRequestParams } from "../../../../serialization/types/CreateRequestParams.js";
 import * as PartiteAi from "../../../index.js";
 
 export declare namespace ConversationsClient {
@@ -18,6 +20,9 @@ export declare namespace ConversationsClient {
     export interface RequestOptions extends BaseRequestOptions {}
 }
 
+/**
+ * Start conversations and read them.
+ */
 export class ConversationsClient {
     protected readonly _options: NormalizedClientOptionsWithAuth<ConversationsClient.Options>;
 
@@ -26,333 +31,54 @@ export class ConversationsClient {
     }
 
     /**
-     * Creates a new conversation, without specifying an initial request or assets. If neither the version_ordinal nor version_label query parameters are provided, the draft version of the mesh will be used.
+     * Starts a conversation on a mesh version or a route. With `input`, it also sends the first message, and answers like sending a message does: `wait` and a streaming `Accept` apply to that first request. An external ID already in use is a 409.
      *
-     * @param {PartiteAi.CreateEmptyConversationRequest} request
+     * @param {PartiteAi.CreateConversationRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
+     * @throws {@link PartiteAi.ForbiddenError}
      * @throws {@link PartiteAi.NotFoundError}
+     * @throws {@link PartiteAi.NotAcceptableError}
      * @throws {@link PartiteAi.ConflictError}
-     * @throws {@link PartiteAi.InternalServerError}
-     * @throws {@link errors.PartiteAiError}
-     * @throws {@link errors.PartiteAiTimeoutError}
-     *
-     * @example
-     *     await client.conversations.createEmptyConversation({
-     *         meshId: "mesh_id"
-     *     })
-     */
-    public createEmptyConversation(
-        request: PartiteAi.CreateEmptyConversationRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<PartiteAi.CreateConversationResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__createEmptyConversation(request, requestOptions));
-    }
-
-    private async __createEmptyConversation(
-        request: PartiteAi.CreateEmptyConversationRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<PartiteAi.CreateConversationResponse>> {
-        const { meshId, versionOrdinal, versionLabel, ..._body } = request;
-        const _queryParams: Record<string, unknown> = {
-            mesh_id: meshId,
-            version_ordinal: versionOrdinal,
-            version_label: versionLabel,
-        };
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.PartiteAiEnvironment.Default,
-                "conversations/new",
-            ),
-            method: "POST",
-            headers: _headers,
-            contentType: "application/json",
-            queryString: core.url
-                .queryBuilder()
-                .addMany(_queryParams)
-                .mergeAdditional(requestOptions?.queryParams)
-                .build(),
-            requestType: "json",
-            body: mergeAdditionalBodyParameters(
-                serializers.CreateEmptyConversationRequest.jsonOrThrow(_body, {
-                    unrecognizedObjectKeys: "strip",
-                    omitUndefined: true,
-                }),
-                requestOptions?.additionalBodyParameters,
-            ),
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: 0,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return {
-                data: serializers.CreateConversationResponse.parseOrThrow(_response.body, {
-                    unrecognizedObjectKeys: "passthrough",
-                    allowUnrecognizedUnionMembers: true,
-                    allowUnrecognizedEnumValues: true,
-                    skipValidation: true,
-                    breadcrumbsPrefix: ["response"],
-                }),
-                rawResponse: _response.rawResponse,
-            };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 409:
-                    throw new PartiteAi.ConflictError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                default:
-                    throw new errors.PartiteAiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/conversations/new");
-    }
-
-    /**
-     * Retrieves the list of intents defined on a particular mesh version for which a new conversation can be started.
-     *
-     * @param {PartiteAi.GetIntentsForNewConversationRequest} request
-     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link PartiteAi.BadRequestError}
-     * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.InternalServerError}
-     * @throws {@link errors.PartiteAiError}
-     * @throws {@link errors.PartiteAiTimeoutError}
-     *
-     * @example
-     *     await client.conversations.getIntentsForNewConversation({
-     *         meshId: "mesh_id"
-     *     })
-     */
-    public getIntentsForNewConversation(
-        request: PartiteAi.GetIntentsForNewConversationRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<PartiteAi.ListIntentsResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__getIntentsForNewConversation(request, requestOptions));
-    }
-
-    private async __getIntentsForNewConversation(
-        request: PartiteAi.GetIntentsForNewConversationRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<PartiteAi.ListIntentsResponse>> {
-        const { meshId, versionOrdinal, versionLabel } = request;
-        const _queryParams: Record<string, unknown> = {
-            mesh_id: meshId,
-            version_ordinal: versionOrdinal,
-            version_label: versionLabel,
-        };
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.PartiteAiEnvironment.Default,
-                "conversations/new/intents",
-            ),
-            method: "GET",
-            headers: _headers,
-            queryString: core.url
-                .queryBuilder()
-                .addMany(_queryParams)
-                .mergeAdditional(requestOptions?.queryParams)
-                .build(),
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return {
-                data: serializers.ListIntentsResponse.parseOrThrow(_response.body, {
-                    unrecognizedObjectKeys: "passthrough",
-                    allowUnrecognizedUnionMembers: true,
-                    allowUnrecognizedEnumValues: true,
-                    skipValidation: true,
-                    breadcrumbsPrefix: ["response"],
-                }),
-                rawResponse: _response.rawResponse,
-            };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                default:
-                    throw new errors.PartiteAiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/conversations/new/intents");
-    }
-
-    /**
-     * Creates a new conversation, specifying an initial request and attachments to start the conversation. If neither the version_ordinal nor version_label query parameters are provided, the draft version of the mesh will be used.
-     *
-     * @param {PartiteAi.CreateConversationWithInitialRequestRequest} request
-     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link PartiteAi.BadRequestError}
-     * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.ConflictError}
-     * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link PartiteAi.ContentTooLargeError}
+     * @throws {@link PartiteAi.UnsupportedMediaTypeError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     import { createReadStream } from "fs";
-     *     await client.conversations.createConversationWithInitialRequest({
-     *         intentName: "intent_name",
-     *         meshId: "mesh_id",
-     *         inputMessage: {
-     *             "key": "value"
-     *         }
+     *     await client.conversations.createConversation({
+     *         params: {}
      *     })
      */
-    public createConversationWithInitialRequest(
-        request: PartiteAi.CreateConversationWithInitialRequestRequest,
+    public createConversation(
+        request: PartiteAi.CreateConversationRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<PartiteAi.CreateRequestResponse> {
-        return core.HttpResponsePromise.fromPromise(
-            this.__createConversationWithInitialRequest(request, requestOptions),
-        );
+    ): core.HttpResponsePromise<PartiteAi.CreatedConversation> {
+        return core.HttpResponsePromise.fromPromise(this.__createConversation(request, requestOptions));
     }
 
-    private async __createConversationWithInitialRequest(
-        request: PartiteAi.CreateConversationWithInitialRequestRequest,
+    private async __createConversation(
+        request: PartiteAi.CreateConversationRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<PartiteAi.CreateRequestResponse>> {
+    ): Promise<core.WithRawResponse<PartiteAi.CreatedConversation>> {
         const _queryParams: Record<string, unknown> = {
-            mesh_id: request.meshId,
-            version_ordinal: request.versionOrdinal,
-            version_label: request.versionLabel,
+            wait: request.wait,
         };
         const _body = await core.newFormData();
-        _body.append("input_message", toJson(request.inputMessage));
-        if (request.conversationOptions != null) {
-            _body.append(
-                "conversation_options",
-                toJson(
-                    serializers.ConversationCreateOptions.jsonOrThrow(request.conversationOptions, {
-                        unrecognizedObjectKeys: "strip",
-                        omitUndefined: true,
-                    }),
-                ),
-            );
-        }
-
-        if (request.requestOptions != null) {
-            _body.append(
-                "request_options",
-                toJson(
-                    serializers.RequestCreateOptions.jsonOrThrow(request.requestOptions, {
-                        unrecognizedObjectKeys: "strip",
-                        omitUndefined: true,
-                    }),
-                ),
-            );
-        }
-
+        _body.append(
+            "params",
+            toJson(
+                CreateConversationParams.jsonOrThrow(request.params, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    omitUndefined: true,
+                    breadcrumbsPrefix: ["request", "params"],
+                }),
+            ),
+        );
         if (request.attachments != null) {
             for (const _file of request.attachments) {
                 await _body.appendFile("attachments", _file);
@@ -372,7 +98,7 @@ export class ConversationsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.PartiteAiEnvironment.Default,
-                `conversations/new/intents/${core.url.encodePathParam(request.intentName)}`,
+                "conversations",
             ),
             method: "POST",
             headers: _headers,
@@ -392,7 +118,7 @@ export class ConversationsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.CreateRequestResponse.parseOrThrow(_response.body, {
+                data: serializers.CreatedConversation.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -407,7 +133,18 @@ export class ConversationsClient {
             switch (_response.error.statusCode) {
                 case 400:
                     throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new PartiteAi.ForbiddenError(
+                        serializers.BoundaryProblem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -418,7 +155,18 @@ export class ConversationsClient {
                     );
                 case 404:
                     throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 406:
+                    throw new PartiteAi.NotAcceptableError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -429,7 +177,7 @@ export class ConversationsClient {
                     );
                 case 409:
                     throw new PartiteAi.ConflictError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -438,9 +186,20 @@ export class ConversationsClient {
                         }),
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                case 413:
+                    throw new PartiteAi.ContentTooLargeError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 415:
+                    throw new PartiteAi.UnsupportedMediaTypeError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -458,29 +217,20 @@ export class ConversationsClient {
             }
         }
 
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "POST",
-            "/conversations/new/intents/{intent_name}",
-        );
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/conversations");
     }
 
     /**
-     * Returns the conversation.
-     *
      * @param {PartiteAi.GetConversationRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.InternalServerError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.getConversation({
-     *         conversationId: "conversation_id"
+     *         conversationId: "extid=thread-42"
      *     })
      */
     public getConversation(
@@ -532,31 +282,9 @@ export class ConversationsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
                 case 404:
                     throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -583,31 +311,29 @@ export class ConversationsClient {
     }
 
     /**
-     * Retrieves the list of intents associated with a particular conversation.
+     * The intents of the mesh version the conversation runs on, with the schema of the input each takes and of the responses each gives. An intent the caller's boundaries don't allow is left out.
      *
-     * @param {PartiteAi.GetIntentsForConversationRequest} request
+     * @param {PartiteAi.ListIntentsRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.InternalServerError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
-     *     await client.conversations.getIntentsForConversation({
-     *         conversationId: "conversation_id"
+     *     await client.conversations.listIntents({
+     *         conversationId: "extid=thread-42"
      *     })
      */
-    public getIntentsForConversation(
-        request: PartiteAi.GetIntentsForConversationRequest,
+    public listIntents(
+        request: PartiteAi.ListIntentsRequest,
         requestOptions?: ConversationsClient.RequestOptions,
     ): core.HttpResponsePromise<PartiteAi.ListIntentsResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__getIntentsForConversation(request, requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__listIntents(request, requestOptions));
     }
 
-    private async __getIntentsForConversation(
-        request: PartiteAi.GetIntentsForConversationRequest,
+    private async __listIntents(
+        request: PartiteAi.ListIntentsRequest,
         requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.ListIntentsResponse>> {
         const { conversationId } = request;
@@ -648,31 +374,9 @@ export class ConversationsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
                 case 404:
                     throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -699,178 +403,31 @@ export class ConversationsClient {
     }
 
     /**
-     * Adds a request specified in JSON to an existing conversation.
+     * Every request of the conversation, oldest first.
      *
-     * @param {PartiteAi.CreateConversationRequestRequest} request
+     * @param {PartiteAi.ListRequestsRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.InternalServerError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
-     *     import { createReadStream } from "fs";
-     *     await client.conversations.createConversationRequest({
-     *         conversationId: "conversation_id",
-     *         intentName: "intent_name",
-     *         inputMessage: {
-     *             "key": "value"
-     *         }
+     *     await client.conversations.listRequests({
+     *         conversationId: "extid=thread-42"
      *     })
      */
-    public createConversationRequest(
-        request: PartiteAi.CreateConversationRequestRequest,
+    public listRequests(
+        request: PartiteAi.ListRequestsRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<PartiteAi.CreateRequestResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__createConversationRequest(request, requestOptions));
+    ): core.HttpResponsePromise<PartiteAi.ListRequestsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__listRequests(request, requestOptions));
     }
 
-    private async __createConversationRequest(
-        request: PartiteAi.CreateConversationRequestRequest,
+    private async __listRequests(
+        request: PartiteAi.ListRequestsRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<PartiteAi.CreateRequestResponse>> {
-        const _body = await core.newFormData();
-        _body.append("input_message", toJson(request.inputMessage));
-        if (request.requestOptions != null) {
-            _body.append(
-                "request_options",
-                toJson(
-                    serializers.RequestCreateOptions.jsonOrThrow(request.requestOptions, {
-                        unrecognizedObjectKeys: "strip",
-                        omitUndefined: true,
-                    }),
-                ),
-            );
-        }
-
-        if (request.attachments != null) {
-            for (const _file of request.attachments) {
-                await _body.appendFile("attachments", _file);
-            }
-        }
-
-        const _maybeEncodedRequest = await _body.getRequest();
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({ ..._maybeEncodedRequest.headers }),
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.PartiteAiEnvironment.Default,
-                `conversations/${core.url.encodePathParam(request.conversationId)}/intents/${core.url.encodePathParam(request.intentName)}`,
-            ),
-            method: "POST",
-            headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
-            requestType: "file",
-            duplex: _maybeEncodedRequest.duplex,
-            body: _maybeEncodedRequest.body,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: 0,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return {
-                data: serializers.CreateRequestResponse.parseOrThrow(_response.body, {
-                    unrecognizedObjectKeys: "passthrough",
-                    allowUnrecognizedUnionMembers: true,
-                    allowUnrecognizedEnumValues: true,
-                    skipValidation: true,
-                    breadcrumbsPrefix: ["response"],
-                }),
-                rawResponse: _response.rawResponse,
-            };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                default:
-                    throw new errors.PartiteAiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "POST",
-            "/conversations/{conversation_id}/intents/{intent_name}",
-        );
-    }
-
-    /**
-     * Retrieves a list of requests that have been made within a particular conversation.
-     *
-     * @param {PartiteAi.GetConversationRequestsRequest} request
-     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link PartiteAi.BadRequestError}
-     * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.InternalServerError}
-     * @throws {@link errors.PartiteAiError}
-     * @throws {@link errors.PartiteAiTimeoutError}
-     *
-     * @example
-     *     await client.conversations.getConversationRequests({
-     *         conversationId: "conversation_id"
-     *     })
-     */
-    public getConversationRequests(
-        request: PartiteAi.GetConversationRequestsRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<PartiteAi.GetConversationRequestsResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__getConversationRequests(request, requestOptions));
-    }
-
-    private async __getConversationRequests(
-        request: PartiteAi.GetConversationRequestsRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<PartiteAi.GetConversationRequestsResponse>> {
+    ): Promise<core.WithRawResponse<PartiteAi.ListRequestsResponse>> {
         const { conversationId } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -896,7 +453,7 @@ export class ConversationsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.GetConversationRequestsResponse.parseOrThrow(_response.body, {
+                data: serializers.ListRequestsResponse.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -909,31 +466,9 @@ export class ConversationsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
                 case 404:
                     throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -960,35 +495,445 @@ export class ConversationsClient {
     }
 
     /**
-     * Cancels execution of a previously submitted request. Processing will be stopped at the next checkpoint, and the request will have a cancellation event added to its output.
+     * Sends a message to the conversation, which starts a request.
+     *
+     * @param {PartiteAi.CreateRequestRequest} request
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link PartiteAi.BadRequestError}
+     * @throws {@link PartiteAi.ForbiddenError}
+     * @throws {@link PartiteAi.NotFoundError}
+     * @throws {@link PartiteAi.NotAcceptableError}
+     * @throws {@link PartiteAi.ContentTooLargeError}
+     * @throws {@link PartiteAi.UnsupportedMediaTypeError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
+     *
+     * @example
+     *     import { createReadStream } from "fs";
+     *     await client.conversations.createRequest({
+     *         conversationId: "extid=thread-42",
+     *         params: {
+     *             input: {
+     *                 "key": "value"
+     *             }
+     *         }
+     *     })
+     */
+    public createRequest(
+        request: PartiteAi.CreateRequestRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): core.HttpResponsePromise<PartiteAi.Request> {
+        return core.HttpResponsePromise.fromPromise(this.__createRequest(request, requestOptions));
+    }
+
+    private async __createRequest(
+        request: PartiteAi.CreateRequestRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<PartiteAi.Request>> {
+        const _queryParams: Record<string, unknown> = {
+            wait: request.wait,
+        };
+        const _body = await core.newFormData();
+        _body.append(
+            "params",
+            toJson(
+                CreateRequestParams.jsonOrThrow(request.params, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    omitUndefined: true,
+                    breadcrumbsPrefix: ["request", "params"],
+                }),
+            ),
+        );
+        if (request.attachments != null) {
+            for (const _file of request.attachments) {
+                await _body.appendFile("attachments", _file);
+            }
+        }
+
+        const _maybeEncodedRequest = await _body.getRequest();
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ ..._maybeEncodedRequest.headers }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PartiteAiEnvironment.Default,
+                `conversations/${core.url.encodePathParam(request.conversationId)}/requests`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            requestType: "file",
+            duplex: _maybeEncodedRequest.duplex,
+            body: _maybeEncodedRequest.body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.Request.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    skipValidation: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new PartiteAi.BadRequestError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new PartiteAi.ForbiddenError(
+                        serializers.BoundaryProblem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new PartiteAi.NotFoundError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 406:
+                    throw new PartiteAi.NotAcceptableError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 413:
+                    throw new PartiteAi.ContentTooLargeError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 415:
+                    throw new PartiteAi.UnsupportedMediaTypeError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PartiteAiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/conversations/{conversation_id}/requests",
+        );
+    }
+
+    /**
+     * The request's state. With `?wait=N`, the answer waits until the request leaves `running`, for up to N seconds; a request still running then is reported as `running`.
+     *
+     * @param {PartiteAi.GetRequestRequest} request
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link PartiteAi.NotFoundError}
+     * @throws {@link PartiteAi.NotAcceptableError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
+     *
+     * @example
+     *     await client.conversations.getRequest({
+     *         conversationId: "extid=thread-42",
+     *         requestId: "request_id"
+     *     })
+     */
+    public getRequest(
+        request: PartiteAi.GetRequestRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): core.HttpResponsePromise<PartiteAi.Request> {
+        return core.HttpResponsePromise.fromPromise(this.__getRequest(request, requestOptions));
+    }
+
+    private async __getRequest(
+        request: PartiteAi.GetRequestRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<PartiteAi.Request>> {
+        const { conversationId, requestId, wait } = request;
+        const _queryParams: Record<string, unknown> = {
+            wait,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PartiteAiEnvironment.Default,
+                `conversations/${core.url.encodePathParam(conversationId)}/requests/${core.url.encodePathParam(requestId)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.Request.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    skipValidation: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 404:
+                    throw new PartiteAi.NotFoundError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 406:
+                    throw new PartiteAi.NotAcceptableError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PartiteAiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/conversations/{conversation_id}/requests/{request_id}",
+        );
+    }
+
+    /**
+     * The request's events: a `started` event, then every stored event from the first, or from after `Last-Event-ID`, live until the request ends. A stream does not end while the request waits on a task. In SSE, each event's `event:` line is its `type` (`request_error` for an `error`) and its `data:` is the event; in JSON Lines, each line is the event. The `started` event has no ID, so it never changes where a resumed stream starts.
+     */
+    public streamRequestEvents(
+        request: PartiteAi.StreamRequestEventsRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): core.HttpResponsePromise<core.Stream<PartiteAi.RequestStreamEvent>> {
+        return core.HttpResponsePromise.fromPromise(this.__streamRequestEvents(request, requestOptions));
+    }
+
+    private async __streamRequestEvents(
+        request: PartiteAi.StreamRequestEventsRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<core.Stream<PartiteAi.RequestStreamEvent>>> {
+        const { conversationId, requestId, lastEventId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ "Last-Event-ID": lastEventId }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher<ReadableStream>({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PartiteAiEnvironment.Default,
+                `conversations/${core.url.encodePathParam(conversationId)}/requests/${core.url.encodePathParam(requestId)}/events`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            responseType: "sse",
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: new core.Stream({
+                    stream: _response.body,
+                    parse: async (data) => {
+                        return serializers.RequestStreamEvent.parseOrThrow(data, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        });
+                    },
+                    signal: requestOptions?.abortSignal,
+                    eventShape: {
+                        type: "sse",
+                    },
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new PartiteAi.BadRequestError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new PartiteAi.NotFoundError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 406:
+                    throw new PartiteAi.NotAcceptableError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PartiteAiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/conversations/{conversation_id}/requests/{request_id}/events",
+        );
+    }
+
+    /**
+     * Cancels the request at once: it is `cancelled` in the answer. Work already in flight is dropped at the mesh's next checkpoint, though a tool call already sent may still have its effect. Cancelling a request that has ended answers with its final state.
      *
      * @param {PartiteAi.CancelRequestRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.ConflictError}
-     * @throws {@link PartiteAi.InternalServerError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.cancelRequest({
-     *         conversationId: "conversation_id",
+     *         conversationId: "extid=thread-42",
      *         requestId: "request_id"
      *     })
      */
     public cancelRequest(
         request: PartiteAi.CancelRequestRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<void> {
+    ): core.HttpResponsePromise<PartiteAi.Request> {
         return core.HttpResponsePromise.fromPromise(this.__cancelRequest(request, requestOptions));
     }
 
     private async __cancelRequest(
         request: PartiteAi.CancelRequestRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<void>> {
+    ): Promise<core.WithRawResponse<PartiteAi.Request>> {
         const { conversationId, requestId } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -1013,47 +958,23 @@ export class ConversationsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: undefined, rawResponse: _response.rawResponse };
+            return {
+                data: serializers.Request.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    skipValidation: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
                 case 404:
                     throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 409:
-                    throw new PartiteAi.ConflictError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1080,20 +1001,21 @@ export class ConversationsClient {
     }
 
     /**
-     * Used to submit the results of a task event that previously appeared as an output on the request.
+     * Answers an open task of the request. The body is the task's response and must match the task's `response_schema`; a response that does not is a 400 and leaves the task open. A `tool_call_approval` is answered with `{"approved": true}` to let the call go ahead, or with `approved` false to decline it, optionally with a `comment` for the agent.
      *
      * @param {PartiteAi.CompleteTaskRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.InternalServerError}
+     * @throws {@link PartiteAi.ConflictError}
+     * @throws {@link PartiteAi.ContentTooLargeError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
      *     await client.conversations.completeTask({
-     *         conversationId: "conversation_id",
+     *         conversationId: "extid=thread-42",
      *         requestId: "request_id",
      *         taskId: "task_id",
      *         body: {
@@ -1104,14 +1026,14 @@ export class ConversationsClient {
     public completeTask(
         request: PartiteAi.CompleteTaskRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<void> {
+    ): core.HttpResponsePromise<PartiteAi.Request> {
         return core.HttpResponsePromise.fromPromise(this.__completeTask(request, requestOptions));
     }
 
     private async __completeTask(
         request: PartiteAi.CompleteTaskRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<void>> {
+    ): Promise<core.WithRawResponse<PartiteAi.Request>> {
         const { conversationId, requestId, taskId, body: _body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -1145,14 +1067,23 @@ export class ConversationsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: undefined, rawResponse: _response.rawResponse };
+            return {
+                data: serializers.Request.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    skipValidation: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 400:
                     throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1163,7 +1094,7 @@ export class ConversationsClient {
                     );
                 case 404:
                     throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1172,9 +1103,20 @@ export class ConversationsClient {
                         }),
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                case 409:
+                    throw new PartiteAi.ConflictError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 413:
+                    throw new PartiteAi.ContentTooLargeError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1201,164 +1143,35 @@ export class ConversationsClient {
     }
 
     /**
-     * Gets the results of a request, as a stream of events. This allows for real-time updates and progress tracking. The Accept header selects the format: `text/event-stream` streams as SSE, and `application/x-ndjson` or `application/jsonl` streams as JSON lines. With no Accept header, or `* /*`, the format is `text/event-stream`. An Accept header that allows none of these returns 406.
-     */
-    public getRequestEvents(
-        request: PartiteAi.GetRequestEventsRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<core.Stream<PartiteAi.ResponseEventData>> {
-        return core.HttpResponsePromise.fromPromise(this.__getRequestEvents(request, requestOptions));
-    }
-
-    private async __getRequestEvents(
-        request: PartiteAi.GetRequestEventsRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<core.Stream<PartiteAi.ResponseEventData>>> {
-        const { conversationId, requestId, lastEventId } = request;
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({ "Last-Event-ID": lastEventId }),
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher<ReadableStream>({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.PartiteAiEnvironment.Default,
-                `conversations/${core.url.encodePathParam(conversationId)}/requests/${core.url.encodePathParam(requestId)}/events`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
-            responseType: "sse",
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return {
-                data: new core.Stream({
-                    stream: _response.body,
-                    parse: async (data) => {
-                        return serializers.ResponseEventData.parseOrThrow(data, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        });
-                    },
-                    signal: requestOptions?.abortSignal,
-                    eventShape: {
-                        type: "sse",
-                    },
-                }),
-                rawResponse: _response.rawResponse,
-            };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 406:
-                    throw new PartiteAi.NotAcceptableError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                default:
-                    throw new errors.PartiteAiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/conversations/{conversation_id}/requests/{request_id}/events",
-        );
-    }
-
-    /**
-     * Gets the final response of a request, waiting until the request is complete. If the request is still running when the wait ends, it answers 504; poll again.
+     * Declines an open task, and the request goes on. For a `client_task`, the tool call that started it returns an error to the agent. For a `tool_call_approval`, the call is declined, as if it was answered with `approved` false.
      *
-     * @param {PartiteAi.GetRequestResponseRequest} request
+     * @param {PartiteAi.CancelTaskRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link PartiteAi.ConflictError}
-     * @throws {@link PartiteAi.InternalServerError}
-     * @throws {@link PartiteAi.GatewayTimeoutError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
-     *     await client.conversations.getRequestResponse({
-     *         conversationId: "conversation_id",
-     *         requestId: "request_id"
+     *     await client.conversations.cancelTask({
+     *         conversationId: "extid=thread-42",
+     *         requestId: "request_id",
+     *         taskId: "task_id"
      *     })
      */
-    public getRequestResponse(
-        request: PartiteAi.GetRequestResponseRequest,
+    public cancelTask(
+        request: PartiteAi.CancelTaskRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__getRequestResponse(request, requestOptions));
+    ): core.HttpResponsePromise<PartiteAi.Request> {
+        return core.HttpResponsePromise.fromPromise(this.__cancelTask(request, requestOptions));
     }
 
-    private async __getRequestResponse(
-        request: PartiteAi.GetRequestResponseRequest,
+    private async __cancelTask(
+        request: PartiteAi.CancelTaskRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const { conversationId, requestId, waitMs } = request;
-        const _queryParams: Record<string, unknown> = {
-            wait_ms: waitMs,
-        };
+    ): Promise<core.WithRawResponse<PartiteAi.Request>> {
+        const { conversationId, requestId, taskId } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -1370,303 +1183,20 @@ export class ConversationsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.PartiteAiEnvironment.Default,
-                `conversations/${core.url.encodePathParam(conversationId)}/requests/${core.url.encodePathParam(requestId)}/response`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryString: core.url
-                .queryBuilder()
-                .addMany(_queryParams)
-                .mergeAdditional(requestOptions?.queryParams)
-                .build(),
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return {
-                data: serializers.conversations.getRequestResponse.Response.parseOrThrow(_response.body, {
-                    unrecognizedObjectKeys: "passthrough",
-                    allowUnrecognizedUnionMembers: true,
-                    allowUnrecognizedEnumValues: true,
-                    skipValidation: true,
-                    breadcrumbsPrefix: ["response"],
-                }),
-                rawResponse: _response.rawResponse,
-            };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 409:
-                    throw new PartiteAi.ConflictError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 504:
-                    throw new PartiteAi.GatewayTimeoutError(_response.error.body, _response.rawResponse);
-                default:
-                    throw new errors.PartiteAiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/conversations/{conversation_id}/requests/{request_id}/response",
-        );
-    }
-
-    /**
-     * If the request is currently waiting for a task to be completed, this endpoint will return the details of the task. Otherwise it waits until a task is available or the request completes. If neither happens before the wait ends, it answers 504; poll again.
-     *
-     * @param {PartiteAi.GetRequestTaskRequest} request
-     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link PartiteAi.BadRequestError}
-     * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.ConflictError}
-     * @throws {@link PartiteAi.InternalServerError}
-     * @throws {@link PartiteAi.GatewayTimeoutError}
-     * @throws {@link errors.PartiteAiError}
-     * @throws {@link errors.PartiteAiTimeoutError}
-     *
-     * @example
-     *     await client.conversations.getRequestTask({
-     *         conversationId: "conversation_id",
-     *         requestId: "request_id"
-     *     })
-     */
-    public getRequestTask(
-        request: PartiteAi.GetRequestTaskRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<PartiteAi.GetTaskResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__getRequestTask(request, requestOptions));
-    }
-
-    private async __getRequestTask(
-        request: PartiteAi.GetRequestTaskRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<PartiteAi.GetTaskResponse>> {
-        const { conversationId, requestId, waitMs } = request;
-        const _queryParams: Record<string, unknown> = {
-            wait_ms: waitMs,
-        };
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.PartiteAiEnvironment.Default,
-                `conversations/${core.url.encodePathParam(conversationId)}/requests/${core.url.encodePathParam(requestId)}/task`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryString: core.url
-                .queryBuilder()
-                .addMany(_queryParams)
-                .mergeAdditional(requestOptions?.queryParams)
-                .build(),
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return {
-                data: serializers.GetTaskResponse.parseOrThrow(_response.body, {
-                    unrecognizedObjectKeys: "passthrough",
-                    allowUnrecognizedUnionMembers: true,
-                    allowUnrecognizedEnumValues: true,
-                    skipValidation: true,
-                    breadcrumbsPrefix: ["response"],
-                }),
-                rawResponse: _response.rawResponse,
-            };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 409:
-                    throw new PartiteAi.ConflictError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 504:
-                    throw new PartiteAi.GatewayTimeoutError(_response.error.body, _response.rawResponse);
-                default:
-                    throw new errors.PartiteAiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/conversations/{conversation_id}/requests/{request_id}/task",
-        );
-    }
-
-    /**
-     * Adds assets to an existing conversation.
-     *
-     * @param {PartiteAi.AttachAssetsToConversationRequest} request
-     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link PartiteAi.BadRequestError}
-     * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.InternalServerError}
-     * @throws {@link errors.PartiteAiError}
-     * @throws {@link errors.PartiteAiTimeoutError}
-     *
-     * @example
-     *     import { createReadStream } from "fs";
-     *     await client.conversations.attachAssetsToConversation({
-     *         attachments: [fs.createReadStream("/path/to/your/file")],
-     *         conversationId: "conversation_id"
-     *     })
-     */
-    public attachAssetsToConversation(
-        request: PartiteAi.AttachAssetsToConversationRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<PartiteAi.AttachAssetsToConversationResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__attachAssetsToConversation(request, requestOptions));
-    }
-
-    private async __attachAssetsToConversation(
-        request: PartiteAi.AttachAssetsToConversationRequest,
-        requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<PartiteAi.AttachAssetsToConversationResponse>> {
-        const _body = await core.newFormData();
-        for (const _file of request.attachments) {
-            await _body.appendFile("attachments", _file);
-        }
-
-        const _maybeEncodedRequest = await _body.getRequest();
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({ ..._maybeEncodedRequest.headers }),
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.PartiteAiEnvironment.Default,
-                `conversations/${core.url.encodePathParam(request.conversationId)}/assets`,
+                `conversations/${core.url.encodePathParam(conversationId)}/requests/${core.url.encodePathParam(requestId)}/tasks/${core.url.encodePathParam(taskId)}/cancel`,
             ),
             method: "POST",
             headers: _headers,
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
-            requestType: "file",
-            duplex: _maybeEncodedRequest.duplex,
-            body: _maybeEncodedRequest.body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: 0,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
             fetchFn: this._options?.fetch,
             logging: this._options.logging,
         });
         if (_response.ok) {
             return {
-                data: serializers.AttachAssetsToConversationResponse.parseOrThrow(_response.body, {
+                data: serializers.Request.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -1679,20 +1209,9 @@ export class ConversationsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
                 case 404:
                     throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1701,9 +1220,9 @@ export class ConversationsClient {
                         }),
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                case 409:
+                    throw new PartiteAi.ConflictError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1725,39 +1244,37 @@ export class ConversationsClient {
             _response.error,
             _response.rawResponse,
             "POST",
-            "/conversations/{conversation_id}/assets",
+            "/conversations/{conversation_id}/requests/{request_id}/tasks/{task_id}/cancel",
         );
     }
 
     /**
-     * Returns the conversation that was created with the given `external_id`.
+     * Everything the conversation holds, in the order it entered, including what MCP servers and other activity added.
      *
-     * @param {PartiteAi.GetConversationByExternalIdRequest} request
+     * @param {PartiteAi.ListResourcesRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
-     * @throws {@link PartiteAi.InternalServerError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
      *
      * @example
-     *     await client.conversations.getConversationByExternalId({
-     *         externalId: "external_id"
+     *     await client.conversations.listResources({
+     *         conversationId: "extid=thread-42"
      *     })
      */
-    public getConversationByExternalId(
-        request: PartiteAi.GetConversationByExternalIdRequest,
+    public listResources(
+        request: PartiteAi.ListResourcesRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): core.HttpResponsePromise<PartiteAi.Conversation> {
-        return core.HttpResponsePromise.fromPromise(this.__getConversationByExternalId(request, requestOptions));
+    ): core.HttpResponsePromise<PartiteAi.ResourceList> {
+        return core.HttpResponsePromise.fromPromise(this.__listResources(request, requestOptions));
     }
 
-    private async __getConversationByExternalId(
-        request: PartiteAi.GetConversationByExternalIdRequest,
+    private async __listResources(
+        request: PartiteAi.ListResourcesRequest,
         requestOptions?: ConversationsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<PartiteAi.Conversation>> {
-        const { externalId } = request;
+    ): Promise<core.WithRawResponse<PartiteAi.ResourceList>> {
+        const { conversationId } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -1769,7 +1286,7 @@ export class ConversationsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.PartiteAiEnvironment.Default,
-                `conversations/lookup/external-id/${core.url.encodePathParam(externalId)}`,
+                `conversations/${core.url.encodePathParam(conversationId)}/resources`,
             ),
             method: "GET",
             headers: _headers,
@@ -1782,7 +1299,7 @@ export class ConversationsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.Conversation.parseOrThrow(_response.body, {
+                data: serializers.ResourceList.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -1795,31 +1312,9 @@ export class ConversationsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 400:
-                    throw new PartiteAi.BadRequestError(
-                        serializers.BadRequestErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
                 case 404:
                     throw new PartiteAi.NotFoundError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new PartiteAi.InternalServerError(
-                        serializers.GenericErrorResponse.parseOrThrow(_response.error.body, {
+                        serializers.Problem.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1841,7 +1336,135 @@ export class ConversationsClient {
             _response.error,
             _response.rawResponse,
             "GET",
-            "/conversations/lookup/external-id/{external_id}",
+            "/conversations/{conversation_id}/resources",
+        );
+    }
+
+    /**
+     * Each file part becomes a resource of the conversation, which later inputs can refer to by its `reference`.
+     *
+     * @param {PartiteAi.AddResourcesRequest} request
+     * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link PartiteAi.BadRequestError}
+     * @throws {@link PartiteAi.NotFoundError}
+     * @throws {@link PartiteAi.ContentTooLargeError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
+     *
+     * @example
+     *     import { createReadStream } from "fs";
+     *     await client.conversations.addResources({
+     *         conversationId: "extid=thread-42"
+     *     })
+     */
+    public addResources(
+        request: PartiteAi.AddResourcesRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): core.HttpResponsePromise<PartiteAi.ResourceList> {
+        return core.HttpResponsePromise.fromPromise(this.__addResources(request, requestOptions));
+    }
+
+    private async __addResources(
+        request: PartiteAi.AddResourcesRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<PartiteAi.ResourceList>> {
+        const _body = await core.newFormData();
+        if (request.files != null) {
+            for (const _file of request.files) {
+                await _body.appendFile("files", _file);
+            }
+        }
+
+        const _maybeEncodedRequest = await _body.getRequest();
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ ..._maybeEncodedRequest.headers }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PartiteAiEnvironment.Default,
+                `conversations/${core.url.encodePathParam(request.conversationId)}/resources`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "file",
+            duplex: _maybeEncodedRequest.duplex,
+            body: _maybeEncodedRequest.body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: 0,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.ResourceList.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    skipValidation: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new PartiteAi.BadRequestError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new PartiteAi.NotFoundError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 413:
+                    throw new PartiteAi.ContentTooLargeError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PartiteAiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/conversations/{conversation_id}/resources",
         );
     }
 }

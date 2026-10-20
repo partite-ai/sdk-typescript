@@ -3,7 +3,7 @@
 /**
  * @example
  *     {
- *         conversationId: "conversation_id",
+ *         conversationId: "extid=thread-42",
  *         requestId: "request_id",
  *         taskId: "task_id",
  *         body: {
@@ -12,12 +12,12 @@
  *     }
  */
 export interface CompleteTaskRequest {
-    /** The ID of an existing conversation */
+    /** A conversation ID, or `extid=` followed by the percent-encoded external ID. */
     conversationId: string;
-    /** The ID of an existing request */
+    /** The ID of a request of the conversation. */
     requestId: string;
-    /** The ID of the task to complete */
+    /** The ID of an open task of the request. */
     taskId: string;
-    /** An object conforming to the task's `output_schema`. */
+    /** An object that matches the task's `response_schema`. */
     body: Record<string, unknown>;
 }

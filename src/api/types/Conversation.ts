@@ -2,16 +2,11 @@
 
 import type * as PartiteAi from "../index.js";
 
-/**
- * A conversation and its client-facing attributes.
- */
 export interface Conversation {
-    conversationId: string;
-    /** The client-supplied external ID, if one was set at creation. */
+    id: string;
     externalId?: string;
-    meshId: string;
-    meshVersionId: string;
-    /** The tags supplied when the conversation was created. Empty when none were. */
+    /** The mesh the conversation runs on, and the version it runs on. */
+    mesh: PartiteAi.ConversationMeshVersion;
     tags: PartiteAi.Tag[];
     createdAt: Date;
     updatedAt: Date;

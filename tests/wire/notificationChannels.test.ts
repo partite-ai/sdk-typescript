@@ -7,15 +7,10 @@ import { mockServerPool } from "../mock-server/MockServerPool";
 describe("NotificationChannelsClient", () => {
     test("getNotificationChannelEvents (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({
-            maxRetries: 0,
-            keyId: "test",
-            keySecret: "test",
-            environment: server.baseUrl,
-        });
+        const client = new PartiteAiClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
         const rawResponseBody =
-            'event: \ndata: {"type":"notification","id":"id","conversation_id":"conversation_id","conversation_external_id":"conversation_external_id","request_id":"request_id","output":{"id":"id","data":{"input":{"key":"value"},"task_type":"task_type","output_schema":{"key":"value"},"presentations":[{"content":{"catalogId":"catalogId","open":{"components":[{"key":"value"}]}},"type":"a2ui"}]},"type":"task"}}\n\n';
+            'event: \ndata: {"type":"notification","id":"id","conversation_id":"conversation_id","conversation_external_id":"conversation_external_id","request_id":"request_id","event":{"id":"id","data":{"response_schema":{"key":"value"},"client_task":{"name":"name","input":{"key":"value"}},"kind":"client_task"},"type":"task"}}\n\n';
 
         server
             .mockEndpoint()
@@ -39,32 +34,20 @@ describe("NotificationChannelsClient", () => {
                 conversationId: "conversation_id",
                 conversationExternalId: "conversation_external_id",
                 requestId: "request_id",
-                output: {
+                event: {
                     type: "task",
                     id: "id",
                     data: {
-                        input: {
+                        kind: "client_task",
+                        responseSchema: {
                             key: "value",
                         },
-                        taskType: "task_type",
-                        outputSchema: {
-                            key: "value",
-                        },
-                        presentations: [
-                            {
-                                type: "a2ui",
-                                content: {
-                                    catalogId: "catalogId",
-                                    open: {
-                                        components: [
-                                            {
-                                                key: "value",
-                                            },
-                                        ],
-                                    },
-                                },
+                        clientTask: {
+                            name: "name",
+                            input: {
+                                key: "value",
                             },
-                        ],
+                        },
                     },
                 },
             },
@@ -73,14 +56,9 @@ describe("NotificationChannelsClient", () => {
 
     test("getNotificationChannelEvents (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({
-            maxRetries: 0,
-            keyId: "test",
-            keySecret: "test",
-            environment: server.baseUrl,
-        });
+        const client = new PartiteAiClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { error: "error" };
+        const rawResponseBody = { type: "type", title: "title", status: 1, detail: "detail" };
 
         server
             .mockEndpoint()
@@ -99,14 +77,9 @@ describe("NotificationChannelsClient", () => {
 
     test("getNotificationChannelEvents (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({
-            maxRetries: 0,
-            keyId: "test",
-            keySecret: "test",
-            environment: server.baseUrl,
-        });
+        const client = new PartiteAiClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { error: "error" };
+        const rawResponseBody = { type: "type", title: "title", status: 1, detail: "detail" };
 
         server
             .mockEndpoint()
@@ -125,14 +98,9 @@ describe("NotificationChannelsClient", () => {
 
     test("getNotificationChannelEvents (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({
-            maxRetries: 0,
-            keyId: "test",
-            keySecret: "test",
-            environment: server.baseUrl,
-        });
+        const client = new PartiteAiClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { error: "error" };
+        const rawResponseBody = { type: "type", title: "title", status: 1, detail: "detail" };
 
         server
             .mockEndpoint()
@@ -151,14 +119,9 @@ describe("NotificationChannelsClient", () => {
 
     test("getNotificationChannelEvents (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({
-            maxRetries: 0,
-            keyId: "test",
-            keySecret: "test",
-            environment: server.baseUrl,
-        });
+        const client = new PartiteAiClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { error: "error" };
+        const rawResponseBody = { type: "type", title: "title", status: 1, detail: "detail" };
 
         server
             .mockEndpoint()
@@ -177,12 +140,7 @@ describe("NotificationChannelsClient", () => {
 
     test("createNotificationChannel (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({
-            maxRetries: 0,
-            keyId: "test",
-            keySecret: "test",
-            environment: server.baseUrl,
-        });
+        const client = new PartiteAiClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
         const rawResponseBody = { id: "id" };
 
@@ -204,14 +162,9 @@ describe("NotificationChannelsClient", () => {
 
     test("createNotificationChannel (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({
-            maxRetries: 0,
-            keyId: "test",
-            keySecret: "test",
-            environment: server.baseUrl,
-        });
+        const client = new PartiteAiClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { error: "error" };
+        const rawResponseBody = { type: "type", title: "title", status: 1, detail: "detail" };
 
         server
             .mockEndpoint()
@@ -230,14 +183,9 @@ describe("NotificationChannelsClient", () => {
 
     test("createNotificationChannel (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PartiteAiClient({
-            maxRetries: 0,
-            keyId: "test",
-            keySecret: "test",
-            environment: server.baseUrl,
-        });
+        const client = new PartiteAiClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { error: "error" };
+        const rawResponseBody = { type: "type", title: "title", status: 1, detail: "detail" };
 
         server
             .mockEndpoint()

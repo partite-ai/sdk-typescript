@@ -3,10 +3,10 @@
 /**
  * @example
  *     {
- *         conversationId: "conversation_id"
+ *         conversationId: "extid=thread-42"
  *     }
  */
 export interface GetConversationRequest {
-    /** The ID of an existing conversation */
+    /** A conversation ID, or `extid=` followed by the percent-encoded external ID. */
     conversationId: string;
 }

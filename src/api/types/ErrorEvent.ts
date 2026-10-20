@@ -1,11 +1,9 @@
 //  This file was auto-generated from our API Definition.
 
-import type * as PartiteAi from "../index.js";
-
 /**
- * A server-sent event containing an error
+ * Why the request failed, which ends it.
  */
 export interface ErrorEvent {
-    id?: string;
-    data: PartiteAi.ServerErrorEventDetails;
+    id: string;
+    data: string;
 }

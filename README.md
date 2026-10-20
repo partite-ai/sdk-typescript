@@ -45,13 +45,9 @@ Instantiate and use the client with the following:
 import { createReadStream } from "fs";
 import { PartiteAiClient } from "@partite-ai/sdk";
 
-const client = new PartiteAiClient({ keyId: "YOUR_KEY_ID", keySecret: "YOUR_KEY_SECRET" });
-await client.conversations.createConversationWithInitialRequest({
-    intentName: "intent_name",
-    meshId: "mesh_id",
-    inputMessage: {
-        "key": "value"
-    }
+const client = new PartiteAiClient({ apiKey: "YOUR_API_KEY" });
+await client.conversations.createConversation({
+    params: {}
 });
 ```
 
@@ -75,7 +71,7 @@ following namespace:
 ```typescript
 import { PartiteAi } from "@partite-ai/sdk";
 
-const request: PartiteAi.CreateEmptyConversationRequest = {
+const request: PartiteAi.CreateConversationRequest = {
     ...
 };
 ```
@@ -89,7 +85,7 @@ will be thrown.
 import { PartiteAiError } from "@partite-ai/sdk";
 
 try {
-    await client.conversations.createConversationWithInitialRequest(...);
+    await client.conversations.createConversation(...);
 } catch (err) {
     if (err instanceof PartiteAiError) {
         console.log(err.statusCode);
@@ -108,9 +104,9 @@ The SDK uses async iterators, so you can consume the responses using a `for awai
 ```typescript
 import { PartiteAiClient } from "@partite-ai/sdk";
 
-const client = new PartiteAiClient({ keyId: "YOUR_KEY_ID", keySecret: "YOUR_KEY_SECRET" });
-const response = await client.conversations.getRequestEvents({
-    conversationId: "conversation_id",
+const client = new PartiteAiClient({ apiKey: "YOUR_API_KEY" });
+const response = await client.conversations.streamRequestEvents({
+    conversationId: "extid=thread-42",
     requestId: "request_id"
 });
 for await (const item of response) {
@@ -126,13 +122,9 @@ You can upload files using the client:
 import { createReadStream } from "fs";
 import { PartiteAiClient } from "@partite-ai/sdk";
 
-const client = new PartiteAiClient({ keyId: "YOUR_KEY_ID", keySecret: "YOUR_KEY_SECRET" });
-await client.conversations.createConversationWithInitialRequest({
-    intentName: "intent_name",
-    meshId: "mesh_id",
-    inputMessage: {
-        "key": "value"
-    }
+const client = new PartiteAiClient({ apiKey: "YOUR_API_KEY" });
+await client.conversations.createConversation({
+    params: {}
 });
 ```
 The client accepts a variety of types for file upload parameters:
@@ -191,7 +183,7 @@ const client = new PartiteAiClient({
     }
 });
 
-const response = await client.conversations.createConversationWithInitialRequest(..., {
+const response = await client.conversations.createConversation(..., {
     headers: {
         'X-Custom-Header': 'custom value'
     }
@@ -203,7 +195,7 @@ const response = await client.conversations.createConversationWithInitialRequest
 If you would like to send additional query string parameters as part of the request, use the `queryParams` request option.
 
 ```typescript
-const response = await client.conversations.createConversationWithInitialRequest(..., {
+const response = await client.conversations.createConversation(..., {
     queryParams: {
         'customQueryParamKey': 'custom query param value'
     }
@@ -233,7 +225,7 @@ Which status codes are retried depends on the `retryStatusCodes` generator confi
 Use the `maxRetries` request option to configure this behavior.
 
 ```typescript
-const response = await client.conversations.createConversationWithInitialRequest(..., {
+const response = await client.conversations.createConversation(..., {
     maxRetries: 0 // override maxRetries at the request level
 });
 ```
@@ -243,7 +235,7 @@ const response = await client.conversations.createConversationWithInitialRequest
 The SDK defaults to a 60 second timeout. Use the `timeoutInSeconds` option to configure this behavior.
 
 ```typescript
-const response = await client.conversations.createConversationWithInitialRequest(..., {
+const response = await client.conversations.createConversation(..., {
     timeoutInSeconds: 30 // override timeout to 30s
 });
 ```
@@ -254,7 +246,7 @@ The SDK allows users to abort requests at any point by passing in an abort signa
 
 ```typescript
 const controller = new AbortController();
-const response = await client.conversations.createConversationWithInitialRequest(..., {
+const response = await client.conversations.createConversation(..., {
     abortSignal: controller.signal
 });
 controller.abort(); // aborts the request
@@ -266,7 +258,7 @@ The SDK provides access to raw response data, including headers, through the `.w
 The `.withRawResponse()` method returns a promise that results to an object with a `data` and a `rawResponse` property.
 
 ```typescript
-const { data, rawResponse } = await client.conversations.createConversationWithInitialRequest(...).withRawResponse();
+const { data, rawResponse } = await client.conversations.createConversation(...).withRawResponse();
 
 console.log(data);
 console.log(rawResponse.headers['X-My-Header']);

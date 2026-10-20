@@ -14,7 +14,7 @@ export namespace NotificationChannelStreamData {
         type: "notification";
     }
 
-    export interface ServerError extends PartiteAi.ServerErrorEventDetails {
+    export interface ServerError extends PartiteAi.ServerErrorEvent {
         type: "server_error";
     }
 }

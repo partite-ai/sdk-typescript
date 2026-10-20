@@ -1,0 +1,12 @@
+//  This file was auto-generated from our API Definition.
+
+/**
+ * @example
+ *     {
+ *         conversationId: "extid=thread-42"
+ *     }
+ */
+export interface ListIntentsRequest {
+    /** A conversation ID, or `extid=` followed by the percent-encoded external ID. */
+    conversationId: string;
+}
