@@ -10,10 +10,12 @@ export const ListRequestsResponse: core.serialization.ObjectSchema<
     PartiteAi.ListRequestsResponse
 > = core.serialization.object({
     requests: core.serialization.list(Request),
+    next: core.serialization.string().optional(),
 });
 
 export declare namespace ListRequestsResponse {
     export interface Raw {
         requests: Request.Raw[];
+        next?: string | null;
     }
 }

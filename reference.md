@@ -193,7 +193,7 @@ await client.conversations.listIntents({
 <dl>
 <dd>
 
-Every request of the conversation, oldest first.
+A page of the conversation's requests, oldest first. A `waiting` request shows at most five of its open tasks.
 </dd>
 </dl>
 </dd>
@@ -765,6 +765,72 @@ await client.conversations.addResources({
 <dd>
 
 **request:** `PartiteAi.AddResourcesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">getResourceContent</a>({ ...params }) -> core.BinaryResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the content of a resource whose content mesh holds: a file a client attached, an image or audio a tool returned, a document a server sent with its content, or what a read returned. Resources only for the user are included. A link is refused, since only its server has the content, and the API never asks a server for it. The content is always sent as a download, never to be shown in a browser.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversations.getResourceContent({
+    conversationId: "conversation_id",
+    handle: "handle"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `PartiteAi.GetResourceContentRequest` 
     
 </dd>
 </dl>

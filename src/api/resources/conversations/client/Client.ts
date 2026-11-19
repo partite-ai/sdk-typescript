@@ -403,11 +403,12 @@ export class ConversationsClient {
     }
 
     /**
-     * Every request of the conversation, oldest first.
+     * A page of the conversation's requests, oldest first. A `waiting` request shows at most five of its open tasks.
      *
      * @param {PartiteAi.ListRequestsRequest} request
      * @param {ConversationsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link PartiteAi.BadRequestError}
      * @throws {@link PartiteAi.NotFoundError}
      * @throws {@link errors.PartiteAiError}
      * @throws {@link errors.PartiteAiTimeoutError}
@@ -428,7 +429,11 @@ export class ConversationsClient {
         request: PartiteAi.ListRequestsRequest,
         requestOptions?: ConversationsClient.RequestOptions,
     ): Promise<core.WithRawResponse<PartiteAi.ListRequestsResponse>> {
-        const { conversationId } = request;
+        const { conversationId, limit, after } = request;
+        const _queryParams: Record<string, unknown> = {
+            limit,
+            after,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -444,7 +449,11 @@ export class ConversationsClient {
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -466,6 +475,17 @@ export class ConversationsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new PartiteAi.BadRequestError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
                 case 404:
                     throw new PartiteAi.NotFoundError(
                         serializers.Problem.parseOrThrow(_response.error.body, {
@@ -1465,6 +1485,94 @@ export class ConversationsClient {
             _response.rawResponse,
             "POST",
             "/conversations/{conversation_id}/resources",
+        );
+    }
+
+    /**
+     * Returns the content of a resource whose content mesh holds: a file a client attached, an image or audio a tool returned, a document a server sent with its content, or what a read returned. Resources only for the user are included. A link is refused, since only its server has the content, and the API never asks a server for it. The content is always sent as a download, never to be shown in a browser.
+     *
+     * @throws {@link PartiteAi.NotFoundError}
+     * @throws {@link PartiteAi.ConflictError}
+     * @throws {@link errors.PartiteAiError}
+     * @throws {@link errors.PartiteAiTimeoutError}
+     */
+    public getResourceContent(
+        request: PartiteAi.GetResourceContentRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): core.HttpResponsePromise<core.BinaryResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getResourceContent(request, requestOptions));
+    }
+
+    private async __getResourceContent(
+        request: PartiteAi.GetResourceContentRequest,
+        requestOptions?: ConversationsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<core.BinaryResponse>> {
+        const { conversationId, handle } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher<core.BinaryResponse>({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PartiteAiEnvironment.Default,
+                `conversations/${core.url.encodePathParam(conversationId)}/resources/${core.url.encodePathParam(handle)}/content`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            responseType: "binary-response",
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 404:
+                    throw new PartiteAi.NotFoundError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new PartiteAi.ConflictError(
+                        serializers.Problem.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.PartiteAiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/conversations/{conversation_id}/resources/{handle}/content",
         );
     }
 }

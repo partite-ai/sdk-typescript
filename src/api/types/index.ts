@@ -40,6 +40,7 @@ export * from "./RequestServerSentEventEvent.js";
 export * from "./RequestStatus.js";
 export * from "./RequestStreamEvent.js";
 export * from "./Resource.js";
+export * from "./ResourceKind.js";
 export * from "./ResourceList.js";
 export * from "./ResponseEvent.js";
 export * from "./ServerErrorEvent.js";

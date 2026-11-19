@@ -6,6 +6,7 @@ export type { CreateConversationRequest } from "./CreateConversationRequest.js";
 export type { CreateRequestRequest } from "./CreateRequestRequest.js";
 export type { GetConversationRequest } from "./GetConversationRequest.js";
 export type { GetRequestRequest } from "./GetRequestRequest.js";
+export type { GetResourceContentRequest } from "./GetResourceContentRequest.js";
 export type { ListIntentsRequest } from "./ListIntentsRequest.js";
 export type { ListRequestsRequest } from "./ListRequestsRequest.js";
 export type { ListResourcesRequest } from "./ListResourcesRequest.js";

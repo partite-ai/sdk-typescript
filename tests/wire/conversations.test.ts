@@ -160,6 +160,7 @@ describe("ConversationsClient", () => {
                     error: "error",
                 },
             ],
+            next: "next",
         };
 
         server
@@ -209,10 +210,32 @@ describe("ConversationsClient", () => {
                     error: "error",
                 },
             ],
+            next: "next",
         });
     });
 
     test("listRequests (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PartiteAiClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { type: "type", title: "title", status: 1, detail: "detail" };
+
+        server
+            .mockEndpoint()
+            .get("/conversations/conversation_id/requests")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.conversations.listRequests({
+                conversationId: "conversation_id",
+            });
+        }).rejects.toThrow(PartiteAi.BadRequestError);
+    });
+
+    test("listRequests (3)", async () => {
         const server = mockServerPool.createServer();
         const client = new PartiteAiClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
@@ -847,7 +870,15 @@ describe("ConversationsClient", () => {
 
         const rawResponseBody = {
             resources: [
-                { reference: { key: "value" }, name: "name", description: "description", mime_type: "mime_type" },
+                {
+                    reference: { key: "value" },
+                    kind: "file",
+                    name: "name",
+                    description: "description",
+                    mime_type: "mime_type",
+                    user_only: true,
+                    of: { key: "value" },
+                },
             ],
         };
 
@@ -868,9 +899,14 @@ describe("ConversationsClient", () => {
                     reference: {
                         key: "value",
                     },
+                    kind: "file",
                     name: "name",
                     description: "description",
                     mimeType: "mime_type",
+                    userOnly: true,
+                    of: {
+                        key: "value",
+                    },
                 },
             ],
         });
