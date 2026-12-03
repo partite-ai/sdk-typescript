@@ -1,7 +1,7 @@
 //  This file was auto-generated from our API Definition.
 
 /**
- * The mesh a conversation runs on, and which of its versions: exactly one of `version`, `version_label` and `draft: true`, so the draft is never used by accident.
+ * The mesh a conversation runs on, and which of its versions: exactly one of `version`, `version_label` and `latest: true`, so the latest version is never used by accident.
  */
 export interface ConversationMesh {
     id: string;
@@ -9,6 +9,6 @@ export interface ConversationMesh {
     version?: number;
     /** The label of the mesh version. */
     versionLabel?: string;
-    /** Use the mesh's draft. Must be `true` when given. */
-    draft?: boolean;
+    /** Use the mesh's latest version. Must be `true` when given. */
+    latest?: boolean;
 }

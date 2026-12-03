@@ -11,7 +11,7 @@ export const ConversationMesh: core.serialization.ObjectSchema<
     id: core.serialization.string(),
     version: core.serialization.number().optional(),
     versionLabel: core.serialization.property("version_label", core.serialization.string().optional()),
-    draft: core.serialization.boolean().optional(),
+    latest: core.serialization.boolean().optional(),
 });
 
 export declare namespace ConversationMesh {
@@ -19,6 +19,6 @@ export declare namespace ConversationMesh {
         id: string;
         version?: number | null;
         version_label?: string | null;
-        draft?: boolean | null;
+        latest?: boolean | null;
     }
 }

@@ -11,8 +11,8 @@ conversation-cli <mesh-id>@<version> <intent> <input-json> [<follow-up-input-jso
 ```
 
 `<version>` picks the mesh version to run on: a number is a version number (`my-mesh@3`),
-`draft` is the mesh's draft (`my-mesh@draft`), and anything else is a version label
-(`my-mesh@prod`). A mesh ID without a version is rejected, as the API never picks the draft by
+`latest` is the mesh's latest version (`my-mesh@latest`), and anything else is a version label
+(`my-mesh@prod`). A mesh ID without a version is rejected, as the API never picks the latest version by
 default.
 
 `<input-json>` and `<follow-up-input-json>` must be JSON objects matching the intent's input

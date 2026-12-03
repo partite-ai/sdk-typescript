@@ -3,8 +3,8 @@
 //
 // Usage: conversation-cli <mesh-id>@<version> <intent> <input-json> [<follow-up-input-json>] [--attach <path>]...
 //
-// <version> picks the mesh version: a number is a version number, `draft` is the mesh's draft,
-// and anything else is a version label, for example my-mesh@3, my-mesh@draft or my-mesh@prod.
+// <version> picks the mesh version: a number is a version number, `latest` is the mesh's latest version,
+// and anything else is a version label, for example my-mesh@3, my-mesh@latest or my-mesh@prod.
 //
 // Files given with --attach are uploaded with the initial request. The input message refers to
 // an attachment by its file name as `attachment://<filename>`, for example:
@@ -24,7 +24,7 @@ import { type PartiteAi, PartiteAiClient, PartiteAiError, type Uploadable } from
 
 const USAGE = [
     "usage: conversation-cli <mesh-id>@<version> <intent> <input-json> [<follow-up-input-json>] [--attach <path>]...",
-    "  <version> is a version number, `draft`, or a version label",
+    "  <version> is a version number, `latest`, or a version label",
     "  <follow-up-input-json> defaults to <input-json>, but is required when --attach is given",
 ].join("\n");
 
@@ -97,8 +97,8 @@ function parseJsonObject(text: string): Record<string, unknown> | undefined {
 
 /**
  * Parses `<mesh-id>@<version>` into the mesh to start the conversation on, or returns undefined.
- * The API takes exactly one of a version number, a version label and the draft, so a mesh ID on
- * its own is rejected rather than defaulting to the draft.
+ * The API takes exactly one of a version number, a version label and the latest version, so a mesh ID on
+ * its own is rejected rather than defaulting to the latest version.
  */
 function parseMesh(text: string): PartiteAi.ConversationMesh | undefined {
     const at = text.lastIndexOf("@");
@@ -110,8 +110,8 @@ function parseMesh(text: string): PartiteAi.ConversationMesh | undefined {
     if (/^[0-9]+$/.test(version)) {
         return { id, version: Number(version) };
     }
-    if (version === "draft") {
-        return { id, draft: true };
+    if (version === "latest") {
+        return { id, latest: true };
     }
     return { id, versionLabel: version };
 }
@@ -198,7 +198,7 @@ async function main(args: string[]): Promise<number> {
     const [meshText, intent, inputText, followUpText = inputText] = positionals;
     const mesh = parseMesh(meshText);
     if (mesh === undefined) {
-        console.error(`invalid mesh: ${meshText} (expected <mesh-id>@<version>, e.g. my-mesh@3, my-mesh@draft or my-mesh@prod)`);
+        console.error(`invalid mesh: ${meshText} (expected <mesh-id>@<version>, e.g. my-mesh@3, my-mesh@latest or my-mesh@prod)`);
         console.error(USAGE);
         return 2;
     }
